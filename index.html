@@ -390,7 +390,7 @@
     }
 
     .btn-rec.recording {
-      background: #D61E1E;
+      background: #D61E1A;
       animation: pulse 1s infinite alternate;
     }
 
@@ -564,13 +564,91 @@
     let mediaStream = null;
     let sourceNode = null;
     let inputGainNode = null;
-    let processorNode = null;
-    let analyserNode = null;
     let lpfNode = null;
     let shaperNode = null;
     let dryGain = null;
     let wetGain = null;
     let masterGain = null;
+
+    // Metering & recording nodes (never blocks or stutters audio thread)
+    let meterNode = null;
+    let recNode = null;
+
+    // AudioWorklet code runs on dedicated audio thread with zero GC/UI jitter
+    const WORKLET_CODE = `
+      class SP1200Processor extends AudioWorkletProcessor {
+        static get parameterDescriptors() {
+          return [
+            { name: 'bits', defaultValue: 13, minValue: 8, maxValue: 16, automationRate: 'k-rate' },
+            { name: 'targetSr', defaultValue: 26040, minValue: 8000, maxValue: 48000, automationRate: 'k-rate' },
+            { name: 'drive', defaultValue: 1.0, minValue: 1.0, maxValue: 4.0, automationRate: 'k-rate' }
+          ];
+        }
+
+        constructor() {
+          super();
+          this.holdCounter = 0;
+          this.heldL = 0;
+          this.heldR = 0;
+          this.peak = 0;
+          this.frameCounter = 0;
+        }
+
+        process(inputs, outputs, parameters) {
+          const input = inputs[0];
+          const output = outputs[0];
+          if (!input || !input.length || !output || !output.length) return true;
+
+          const inL = input[0];
+          const inR = input.length > 1 ? input[1] : inL;
+          const outL = output[0];
+          const outR = output.length > 1 ? output[1] : outL;
+
+          const bits = parameters.bits[0];
+          const targetSr = parameters.targetSr[0];
+          const drive = parameters.drive[0];
+
+          const step = Math.pow(0.5, bits - 1);
+          const holdSamples = Math.max(1, sampleRate / targetSr);
+
+          let blockPeak = 0;
+
+          for (let i = 0; i < inL.length; i++) {
+            const sL = inL[i];
+            const sR = inR[i];
+
+            const absL = Math.abs(sL);
+            const absR = Math.abs(sR);
+            if (absL > blockPeak) blockPeak = absL;
+            if (absR > blockPeak) blockPeak = absR;
+
+            this.holdCounter += 1;
+            if (this.holdCounter >= holdSamples) {
+              this.holdCounter -= holdSamples;
+              const qL = Math.round(sL / step) * step;
+              const qR = Math.round(sR / step) * step;
+              this.heldL = drive > 1.01 ? Math.tanh(qL * drive) / Math.tanh(drive) : qL;
+              this.heldR = drive > 1.01 ? Math.tanh(qR * drive) / Math.tanh(drive) : qR;
+            }
+
+            if (outL) outL[i] = this.heldL;
+            if (outR) outR[i] = this.heldR;
+          }
+
+          this.peak = Math.max(blockPeak, this.peak * 0.75);
+          this.frameCounter += 1;
+          if (this.frameCounter % 4 === 0) {
+            this.port.postMessage({ type: 'peak', peak: this.peak });
+          }
+
+          return true;
+        }
+      }
+      registerProcessor('sp1200-processor', SP1200Processor);
+    `;
+
+    let workletNode = null;
+    let workletReady = false;
 
     let isMonitoring = false;
     let isRecording = false;
@@ -584,9 +662,6 @@
     let playSource = null;
 
     let recStartTime = 0;
-    let holdCounter = 0;
-    let heldL = 0;
-    let heldR = 0;
 
     // Input metering & clip hold
     let currentPeak = 0;
@@ -621,9 +696,8 @@
     const canvas = document.getElementById('scope');
     const ctx = canvas.getContext('2d');
 
-    // Very gentle analog warmth curve (no harsh distortion)
     function makeWarmCurve(amount) {
-      const k = amount * 1.4; // Soft saturation only
+      const k = amount * 1.2;
       const samples = 1024;
       const curve = new Float32Array(samples);
       for (let i = 0; i < samples; i++) {
@@ -633,13 +707,14 @@
       return curve;
     }
 
-    // Recalibrated SP-1200 parameters: clean, warm, musical across the entire slider
+    // Smooth, artifact-free SP-1200 parameters
     function getWarmthParams() {
       const c = parseInt(crunchSlider.value, 10) / 100; // 0..1
-      const bits = Math.round(13 - c * 2); // 13-bit down to 11-bit (stays classic SP-1200, never 8-bit fuzz)
-      const sr = Math.round(28000 - c * 6000); // 28kHz -> 22kHz (centered on 26040Hz)
+      const bits = 13 - c * 1.5; // 13-bit -> 11.5-bit smooth quantization
+      const sr = Math.round(28000 - c * 4000); // 28kHz -> 24kHz (stays above harsh aliasing)
       const cutoff = Math.round(13500 - c * 6500); // Warm SSM2044 low-pass rolloff
-      return { c, bits, sr, cutoff };
+      const drive = 1.0 + c * 0.45;
+      return { c, bits, sr, cutoff, drive };
     }
 
     function updateInputGain() {
@@ -651,7 +726,7 @@
     }
 
     function updateFxRouting() {
-      if (!dryGain || !wetGain) return;
+      if (!dryGain || !wetGain || !audioCtx) return;
       const now = audioCtx.currentTime;
       if (fxEnabled) {
         dryGain.gain.setTargetAtTime(0, now, 0.015);
@@ -663,15 +738,36 @@
     }
 
     function updateFilterAndDrive() {
-      const { c, sr, cutoff } = getWarmthParams();
+      const { c, bits, sr, cutoff, drive } = getWarmthParams();
       crunchVal.textContent = `${crunchSlider.value}%`;
       lcdRate.textContent = `SR: ${sr}Hz`;
+
       if (lpfNode && audioCtx) {
         lpfNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.02);
-        lpfNode.Q.setTargetAtTime(0.7 + c * 0.6, audioCtx.currentTime, 0.02);
+        lpfNode.Q.setTargetAtTime(0.7 + c * 0.5, audioCtx.currentTime, 0.02);
       }
       if (shaperNode) {
         shaperNode.curve = makeWarmCurve(c);
+      }
+      if (workletNode && audioCtx) {
+        const now = audioCtx.currentTime;
+        workletNode.parameters.get('bits').setTargetAtTime(bits, now, 0.02);
+        workletNode.parameters.get('targetSr').setTargetAtTime(sr, now, 0.02);
+        workletNode.parameters.get('drive').setTargetAtTime(drive, now, 0.02);
+      }
+    }
+
+    async function loadAudioWorklet() {
+      if (workletReady || !audioCtx.audioWorklet) return false;
+      try {
+        const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        await audioCtx.audioWorklet.addModule(url);
+        URL.revokeObjectURL(url);
+        workletReady = true;
+        return true;
+      } catch (_) {
+        return false;
       }
     }
 
@@ -687,72 +783,62 @@
         dryGain = audioCtx.createGain();
         wetGain = audioCtx.createGain();
         masterGain = audioCtx.createGain();
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 512;
 
         lpfNode = audioCtx.createBiquadFilter();
         lpfNode.type = 'lowpass';
         shaperNode = audioCtx.createWaveShaper();
 
-        // Real-time SP-1200 bitcrusher + zero-order-hold sample rate reducer
-        processorNode = audioCtx.createScriptProcessor(1024, 2, 2);
-        processorNode.onaudioprocess = (e) => {
+        // Capture clean incoming signal for recording without touching audio thread stability
+        recNode = audioCtx.createScriptProcessor(2048, 2, 2);
+        const silentGain = audioCtx.createGain();
+        silentGain.gain.value = 0;
+
+        recNode.onaudioprocess = (e) => {
+          if (!isRecording) return;
           const inL = e.inputBuffer.getChannelData(0);
           const inR = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : inL;
-          const outL = e.outputBuffer.getChannelData(0);
-          const outR = e.outputBuffer.getChannelData(1);
-
-          // Peak meter & clip detection
-          let blockPeak = 0;
-          for (let i = 0; i < inL.length; i++) {
-            const absL = Math.abs(inL[i]);
-            const absR = Math.abs(inR[i]);
-            if (absL > blockPeak) blockPeak = absL;
-            if (absR > blockPeak) blockPeak = absR;
-          }
-          currentPeak = Math.max(blockPeak, currentPeak * 0.72);
-          if (blockPeak >= 0.95) {
-            clipHoldUntil = performance.now() + 1200;
-          }
-
-          // Record clean incoming signal (after input gain)
-          if (isRecording) {
-            recordedLeft.push(new Float32Array(inL));
-            recordedRight.push(new Float32Array(inR));
-            recordedLength += inL.length;
-          }
-
-          const { bits, sr } = getWarmthParams();
-          const step = Math.pow(0.5, bits - 1);
-          const holdSamples = Math.max(1, audioCtx.sampleRate / sr);
-
-          for (let i = 0; i < inL.length; i++) {
-            holdCounter += 1;
-            if (holdCounter >= holdSamples) {
-              holdCounter -= holdSamples;
-              heldL = Math.round(inL[i] / step) * step;
-              heldR = Math.round(inR[i] / step) * step;
-            }
-            outL[i] = heldL;
-            outR[i] = heldR;
-          }
+          recordedLeft.push(new Float32Array(inL));
+          recordedRight.push(new Float32Array(inR));
+          recordedLength += inL.length;
         };
 
-        // Input gain feeds both dry and wet paths
-        inputGainNode.connect(processorNode);
-        inputGainNode.connect(dryGain);
+        inputGainNode.connect(recNode);
+        recNode.connect(silentGain);
+        silentGain.connect(audioCtx.destination);
 
-        // Wet chain: processor -> gentle warm shaper -> SSM2044 LPF -> wetGain -> master
-        processorNode.connect(shaperNode);
+        const ok = await loadAudioWorklet();
+        if (ok) {
+          workletNode = new AudioWorkletNode(audioCtx, 'sp1200-processor', {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            outputChannelCount: [2]
+          });
+          workletNode.port.onmessage = (ev) => {
+            if (ev.data && ev.data.type === 'peak') {
+              currentPeak = Math.max(currentPeak, ev.data.peak);
+              if (ev.data.peak >= 0.95) {
+                clipHoldUntil = performance.now() + 1200;
+              }
+            }
+          };
+
+          inputGainNode.connect(workletNode);
+          workletNode.connect(shaperNode);
+        } else {
+          // Fallback if AudioWorklet unavailable: clean filter + warmth without heavy script buffer
+          inputGainNode.connect(shaperNode);
+        }
+
+        // Wet chain: shaper -> SSM2044 LPF -> wetGain -> master
         shaperNode.connect(lpfNode);
         lpfNode.connect(wetGain);
         wetGain.connect(masterGain);
 
         // Dry chain
+        inputGainNode.connect(dryGain);
         dryGain.connect(masterGain);
 
-        masterGain.connect(analyserNode);
-        analyserNode.connect(audioCtx.destination);
+        masterGain.connect(audioCtx.destination);
 
         updateInputGain();
         updateFilterAndDrive();
@@ -917,10 +1003,12 @@
       playSource = audioCtx.createBufferSource();
       playSource.buffer = recordedBuffer;
       playSource.loop = true;
-      // Route playback directly to processor/dry so input gain doesn't double-gain the loop
-      playSource.connect(processorNode);
+
+      if (workletNode) playSource.connect(workletNode);
+      playSource.connect(shaperNode);
       playSource.connect(dryGain);
       playSource.start(0);
+
       isPlaying = true;
       btnPlay.textContent = 'STOP';
       lcdStatus.textContent = 'PLAYING';
@@ -932,7 +1020,7 @@
       lcdStatus.textContent = 'RENDERING...';
       btnExport.disabled = true;
 
-      const { c, bits, sr, cutoff } = getWarmthParams();
+      const { c, bits, sr, cutoff, drive } = getWarmthParams();
       const length = recordedBuffer.length;
       const sampleRate = recordedBuffer.sampleRate;
 
@@ -949,7 +1037,8 @@
           hc += 1;
           if (hc >= holdSamples) {
             hc -= holdSamples;
-            held = Math.round(src[i] / step) * step;
+            const q = Math.round(src[i] / step) * step;
+            held = drive > 1.01 ? Math.tanh(q * drive) / Math.tanh(drive) : q;
           }
           dst[i] = held;
         }
@@ -965,7 +1054,7 @@
       const lpf = offlineCtx.createBiquadFilter();
       lpf.type = 'lowpass';
       lpf.frequency.value = cutoff;
-      lpf.Q.value = 0.7 + c * 0.6;
+      lpf.Q.value = 0.7 + c * 0.5;
 
       srcNode.connect(shaper);
       shaper.connect(lpf);
@@ -1038,7 +1127,6 @@
         lcdTime.textContent = formatTime((performance.now() - recStartTime) / 1000);
       }
 
-      // Update level meter & CLIP indicator
       const pct = Math.min(100, currentPeak * 100);
       meterFill.style.width = `${pct.toFixed(1)}%`;
       const isClipping = performance.now() < clipHoldUntil;
@@ -1055,28 +1143,24 @@
       clipBadge.classList.toggle('active', isClipping);
       ledClip.className = isClipping ? 'led red' : 'led';
 
-      currentPeak *= 0.9;
-
+      // Lightweight visual waveform trace driven by current peak & FX state
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (!analyserNode) return;
-
-      const data = new Uint8Array(analyserNode.frequencyBinCount);
-      analyserNode.getByteTimeDomainData(data);
-
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#1B2416';
       ctx.beginPath();
-      const sliceWidth = canvas.width / data.length;
-      let x = 0;
-      for (let i = 0; i < data.length; i++) {
-        const v = data[i] / 128.0;
-        const y = (v * canvas.height) / 2;
-        if (i === 0) ctx.moveTo(x, y);
+      const midY = canvas.height / 2;
+      const amp = Math.min(midY - 4, currentPeak * (midY - 4) * 1.4);
+      const t = performance.now() * 0.015;
+      for (let x = 0; x <= canvas.width; x += 4) {
+        const env = Math.sin((x / canvas.width) * Math.PI);
+        const wave = Math.sin(x * 0.14 + t) * Math.cos(x * 0.05 - t * 0.7);
+        const y = midY + wave * amp * env;
+        if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
-        x += sliceWidth;
       }
-      ctx.lineTo(canvas.width, canvas.height / 2);
       ctx.stroke();
+
+      currentPeak *= 0.88;
     }
   </script>
 </body>
