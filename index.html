@@ -601,11 +601,11 @@
         <div class="brand-title">
           SP-1200 <span class="badge-te">K.O.</span>
         </div>
-        <div class="brand-sub">PO-33 MASTERING SUITE // KOALA BUS CHAIN</div>
+        <div class="brand-sub">PO-33 MASTERING SUITE // M/S + LOW END EQ</div>
       </div>
       <div class="specs-tag">
-        EQ + COMP + LIM<br />
-        BIT + STEREO + REV
+        M/S STEREO + BASS<br />
+        EQ + COMP + LIM
       </div>
     </div>
 
@@ -646,27 +646,27 @@
       </button>
     </div>
 
-    <!-- Input Gain Fader -->
+    <!-- Input Gain Fader: 100% now equals previous 150% sweet spot -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>INPUT GAIN (CLEAN LEVEL)</span>
+        <span>INPUT GAIN (100% = SWEET)</span>
         <div class="fader-header-right">
           <span id="ledClip" class="led" title="Clip indicator"></span>
           <span id="gainVal" class="fader-val gain-val">100%</span>
         </div>
       </div>
-      <input id="gainSlider" class="gain-slider" type="range" min="0" max="150" value="100" />
+      <input id="gainSlider" class="gain-slider" type="range" min="0" max="125" value="100" />
       <div class="fader-scale">
         <span>MUTE</span>
-        <span>UNITY</span>
-        <span>+3.5dB</span>
+        <span>SWEET 100%</span>
+        <span>+HOT</span>
       </div>
     </div>
 
-    <!-- SP-1200 / Bitcooker + Warm Filter -->
+    <!-- SP-1200 Crunch Fader -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>SP-1200 / BITCOOKER + EQ/FILTER</span>
+        <span>SP-1200 / BITCOOKER + FILTER</span>
         <span id="crunchVal" class="fader-val">15%</span>
       </div>
       <input id="crunchSlider" type="range" min="0" max="100" value="15" />
@@ -677,11 +677,24 @@
       </div>
     </div>
 
-    <!-- Master FX Row 1: Stereoizer + Reverb -->
+    <!-- Low End EQ (BASS BOOST) + STEREOIZER (True Mid/Side) -->
     <div class="master-fx-grid">
       <div class="fx-mini-card">
         <div class="fx-mini-top">
-          <span>STEREOIZER</span>
+          <span>BASS EQ (~95Hz)</span>
+          <button id="btnBass" class="fx-toggle-btn on" type="button">ON</button>
+        </div>
+        <input id="bassSlider" class="fx-slider" type="range" min="0" max="100" value="55" />
+        <div class="fader-scale">
+          <span>FLAT</span>
+          <span id="bassVal">55%</span>
+          <span>+PUNCH</span>
+        </div>
+      </div>
+
+      <div class="fx-mini-card">
+        <div class="fx-mini-top">
+          <span>STEREOIZER (M/S)</span>
           <button id="btnStereo" class="fx-toggle-btn on" type="button">ON</button>
         </div>
         <input id="stereoSlider" class="fx-slider" type="range" min="0" max="100" value="40" />
@@ -691,7 +704,10 @@
           <span>WIDE</span>
         </div>
       </div>
+    </div>
 
+    <!-- Reverb + Compressor + Limiter -->
+    <div class="master-fx-grid">
       <div class="fx-mini-card">
         <div class="fx-mini-top">
           <span>REVERB</span>
@@ -704,10 +720,7 @@
           <span>SPACE</span>
         </div>
       </div>
-    </div>
 
-    <!-- Master FX Row 2: Compressor + Limiter (matching Koala bus stack) -->
-    <div class="master-fx-grid">
       <div class="fx-mini-card">
         <div class="fx-mini-top">
           <span>COMPRESSOR</span>
@@ -720,18 +733,21 @@
           <span>GLUE</span>
         </div>
       </div>
+    </div>
 
-      <div class="fx-mini-card">
-        <div class="fx-mini-top">
+    <div class="fader-panel">
+      <div class="fader-header">
+        <div style="display:flex;align-items:center;gap:8px;">
           <span>LIMITER</span>
           <button id="btnLim" class="fx-toggle-btn on" type="button">ON</button>
         </div>
-        <input id="limSlider" class="fx-slider" type="range" min="0" max="100" value="55" />
-        <div class="fader-scale">
-          <span>SOFT</span>
-          <span id="limVal">55%</span>
-          <span>LOUD</span>
-        </div>
+        <span id="limVal" class="fader-val">55%</span>
+      </div>
+      <input id="limSlider" class="fx-slider" type="range" min="0" max="100" value="55" />
+      <div class="fader-scale">
+        <span>SOFT</span>
+        <span>BALANCED</span>
+        <span>LOUD</span>
       </div>
     </div>
 
@@ -755,8 +771,8 @@
     </div>
 
     <div class="footer-note">
-      Alineado con tu cadena de Koala: <b>EQ + COMP + LIMITER + BITCOOKER</b> y <b>REVERB + STEREOIZER + FILTER</b>.<br />
-      Renombra tus beats en la lista y expórtalos ya masterizados en <b>.WAV</b>.
+      <b>BASS EQ</b> refuerza los graves (~95 Hz) y <b>STEREOIZER (M/S)</b> ensancha solo la señal Side sin efecto peine.<br />
+      <b>INPUT GAIN 100%</b> equivale al nivel dulce anterior del 150%.
     </div>
   </div>
 
@@ -767,14 +783,14 @@
     let inputGainNode = null;
     let lpfNode = null;
     let shaperNode = null;
+    let bassEqNode = null;
     let dryGain = null;
     let wetGain = null;
     let masterGain = null;
 
-    // Stereoizer, Reverb, Compressor & Limiter nodes
-    let stereoDelayL = null;
-    let stereoDelayR = null;
-    let stereoWidthGain = null;
+    // True Mid/Side Stereoizer nodes
+    let msWorkletNode = null;
+    let msWorkletReady = false;
 
     let reverbConvolver = null;
     let reverbWetGain = null;
@@ -872,12 +888,65 @@
       registerProcessor('sp1200-processor', SP1200Processor);
     `;
 
+    // True Mid/Side stereoizer with gentle high-frequency side width & mono-safe low end
+    const MS_WORKLET_CODE = `
+      class MidSideStereoizer extends AudioWorkletProcessor {
+        static get parameterDescriptors() {
+          return [
+            { name: 'width', defaultValue: 0.4, minValue: 0, maxValue: 1.5, automationRate: 'k-rate' }
+          ];
+        }
+
+        constructor() {
+          super();
+          // Simple 1-pole low-pass state for side channel so bass stays centered
+          this.sideLpL = 0;
+          this.sideLpR = 0;
+        }
+
+        process(inputs, outputs, parameters) {
+          const input = inputs[0];
+          const output = outputs[0];
+          if (!input || !input.length || !output || !output.length) return true;
+
+          const inL = input[0];
+          const inR = input.length > 1 ? input[1] : inL;
+          const outL = output[0];
+          const outR = output.length > 1 ? output[1] : outL;
+          const width = parameters.width[0];
+
+          // ~180 Hz crossover alpha
+          const alpha = Math.min(0.5, (2 * Math.PI * 180) / sampleRate);
+
+          for (let i = 0; i < inL.length; i++) {
+            const l = inL[i];
+            const r = inR[i];
+
+            const mid = 0.5 * (l + r);
+            const side = 0.5 * (l - r);
+
+            // High-pass side so sub/bass stays clean and punchy in the center
+            this.sideLpL += alpha * (side - this.sideLpL);
+            const sideHi = side - this.sideLpL;
+
+            const boostedSide = sideHi * (1 + width * 1.15);
+            if (outL) outL[i] = mid + boostedSide;
+            if (outR) outR[i] = mid - boostedSide;
+          }
+
+          return true;
+        }
+      }
+      registerProcessor('ms-stereoizer', MidSideStereoizer);
+    `;
+
     let isMonitoring = false;
     let isRecording = false;
     let activePlaySource = null;
     let activePlayingId = null;
 
     let fxEnabled = true;
+    let bassEnabled = true;
     let stereoEnabled = true;
     let reverbEnabled = true;
     let compEnabled = true;
@@ -909,6 +978,10 @@
 
     const crunchSlider = document.getElementById('crunchSlider');
     const crunchVal = document.getElementById('crunchVal');
+
+    const btnBass = document.getElementById('btnBass');
+    const bassSlider = document.getElementById('bassSlider');
+    const bassVal = document.getElementById('bassVal');
 
     const btnStereo = document.getElementById('btnStereo');
     const stereoSlider = document.getElementById('stereoSlider');
@@ -978,6 +1051,10 @@
       const sr = Math.round(28000 - c * 2200);
       const cutoff = Math.round(14500 - c * 5800);
 
+      // Bass shelf around 95 Hz (0 to +7.5 dB like Koala EQ low boost)
+      const bassAmt = bassEnabled ? parseInt(bassSlider.value, 10) / 100 : 0;
+      const bassDb = bassAmt * 7.5;
+
       const width = stereoEnabled ? parseInt(stereoSlider.value, 10) / 100 : 0;
       const revMix = reverbEnabled ? (parseInt(reverbSlider.value, 10) / 100) * 0.38 : 0;
 
@@ -992,15 +1069,16 @@
 
       return {
         c, bits, sr, cutoff,
-        width, revMix,
+        bassDb, width, revMix,
         compAmt, compThreshold, compRatio, compMakeup,
         limAmt, limThreshold, limDrive
       };
     }
 
     function updateInputGain() {
+      // 100% on the new slider matches the previous 150% level (1.5 * 0.65 = 0.975)
       const raw = parseInt(gainSlider.value, 10) / 100;
-      const scaledGain = raw * 0.65;
+      const scaledGain = raw * 0.975;
       gainVal.textContent = `${gainSlider.value}%`;
       if (inputGainNode && audioCtx) {
         inputGainNode.gain.setTargetAtTime(scaledGain, audioCtx.currentTime, 0.015);
@@ -1010,6 +1088,7 @@
     function updateMasterSettings() {
       const p = getMasterParams();
       crunchVal.textContent = `${crunchSlider.value}%`;
+      bassVal.textContent = `${bassSlider.value}%`;
       stereoVal.textContent = `${stereoSlider.value}%`;
       reverbVal.textContent = `${reverbSlider.value}%`;
       compVal.textContent = `${compSlider.value}%`;
@@ -1029,6 +1108,10 @@
         lcdMode.textContent = 'MODE: BYPASS';
       }
 
+      if (bassEqNode) {
+        bassEqNode.gain.setTargetAtTime(fxEnabled ? p.bassDb : 0, now, 0.02);
+      }
+
       if (lpfNode) {
         lpfNode.frequency.setTargetAtTime(p.cutoff, now, 0.02);
         lpfNode.Q.setTargetAtTime(0.7 + p.c * 0.35, now, 0.02);
@@ -1042,10 +1125,8 @@
         workletNode.parameters.get('amount').setTargetAtTime(p.c, now, 0.02);
       }
 
-      if (stereoDelayL && stereoDelayR && stereoWidthGain) {
-        stereoDelayL.delayTime.setTargetAtTime(0.007 + p.width * 0.011, now, 0.02);
-        stereoDelayR.delayTime.setTargetAtTime(0.013 + p.width * 0.015, now, 0.02);
-        stereoWidthGain.gain.setTargetAtTime(p.width * 0.72, now, 0.02);
+      if (msWorkletNode) {
+        msWorkletNode.parameters.get('width').setTargetAtTime(fxEnabled ? p.width : 0, now, 0.02);
       }
 
       if (reverbWetGain) {
@@ -1083,18 +1164,38 @@
       }
     }
 
-    async function loadAudioWorklet() {
-      if (workletReady || !audioCtx.audioWorklet) return false;
-      try {
-        const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
-        const url = URL.createObjectURL(blob);
-        await audioCtx.audioWorklet.addModule(url);
-        URL.revokeObjectURL(url);
-        workletReady = true;
-        return true;
-      } catch (_) {
-        return false;
+    async function loadAudioWorklets() {
+      if (!audioCtx.audioWorklet) return { spOk: false, msOk: false };
+      let spOk = workletReady;
+      let msOk = msWorkletReady;
+
+      if (!spOk) {
+        try {
+          const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          await audioCtx.audioWorklet.addModule(url);
+          URL.revokeObjectURL(url);
+          workletReady = true;
+          spOk = true;
+        } catch (_) {
+          spOk = false;
+        }
       }
+
+      if (!msOk) {
+        try {
+          const blob = new Blob([MS_WORKLET_CODE], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          await audioCtx.audioWorklet.addModule(url);
+          URL.revokeObjectURL(url);
+          msWorkletReady = true;
+          msOk = true;
+        } catch (_) {
+          msOk = false;
+        }
+      }
+
+      return { spOk, msOk };
     }
 
     async function ensureAudioGraph() {
@@ -1114,6 +1215,11 @@
         lpfNode.type = 'lowpass';
         shaperNode = audioCtx.createWaveShaper();
 
+        bassEqNode = audioCtx.createBiquadFilter();
+        bassEqNode.type = 'lowshelf';
+        bassEqNode.frequency.value = 95;
+        bassEqNode.gain.value = 4.0;
+
         recNode = audioCtx.createScriptProcessor(4096, 2, 2);
         const silentGain = audioCtx.createGain();
         silentGain.gain.value = 0;
@@ -1131,8 +1237,8 @@
         recNode.connect(silentGain);
         silentGain.connect(audioCtx.destination);
 
-        const ok = await loadAudioWorklet();
-        if (ok) {
+        const { spOk, msOk } = await loadAudioWorklets();
+        if (spOk) {
           workletNode = new AudioWorkletNode(audioCtx, 'sp1200-processor', {
             numberOfInputs: 1,
             numberOfOutputs: 1,
@@ -1152,20 +1258,25 @@
           inputGainNode.connect(shaperNode);
         }
 
-        shaperNode.connect(lpfNode);
+        // Bass EQ + SP-1200 filter
+        shaperNode.connect(bassEqNode);
+        bassEqNode.connect(lpfNode);
 
-        stereoDelayL = audioCtx.createDelay(0.05);
-        stereoDelayR = audioCtx.createDelay(0.05);
-        stereoWidthGain = audioCtx.createGain();
-        lpfNode.connect(stereoDelayL);
-        lpfNode.connect(stereoDelayR);
-        stereoDelayL.connect(stereoWidthGain);
-        stereoDelayR.connect(stereoWidthGain);
+        // True Mid/Side Stereoizer
+        let postStereoBus = audioCtx.createGain();
+        if (msOk) {
+          msWorkletNode = new AudioWorkletNode(audioCtx, 'ms-stereoizer', {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            outputChannelCount: [2]
+          });
+          lpfNode.connect(msWorkletNode);
+          msWorkletNode.connect(postStereoBus);
+        } else {
+          lpfNode.connect(postStereoBus);
+        }
 
-        const postStereoBus = audioCtx.createGain();
-        lpfNode.connect(postStereoBus);
-        stereoWidthGain.connect(postStereoBus);
-
+        // Reverb with low/high rolloff
         reverbLowCut = audioCtx.createBiquadFilter();
         reverbLowCut.type = 'highpass';
         reverbLowCut.frequency.value = 180;
@@ -1187,6 +1298,7 @@
         postStereoBus.connect(preCompBus);
         reverbWetGain.connect(preCompBus);
 
+        // Compressor
         compNode = audioCtx.createDynamicsCompressor();
         compWetGain = audioCtx.createGain();
         compDryBridge = audioCtx.createGain();
@@ -1199,6 +1311,7 @@
         compWetGain.connect(postCompBus);
         compDryBridge.connect(postCompBus);
 
+        // Limiter
         limNode = audioCtx.createDynamicsCompressor();
         limWetGain = audioCtx.createGain();
         limDryBridge = audioCtx.createGain();
@@ -1332,6 +1445,13 @@
       }
     });
 
+    btnBass.addEventListener('click', () => {
+      bassEnabled = !bassEnabled;
+      btnBass.textContent = bassEnabled ? 'ON' : 'OFF';
+      btnBass.classList.toggle('on', bassEnabled);
+      updateMasterSettings();
+    });
+
     btnStereo.addEventListener('click', () => {
       stereoEnabled = !stereoEnabled;
       btnStereo.textContent = stereoEnabled ? 'ON' : 'OFF';
@@ -1362,6 +1482,7 @@
 
     gainSlider.addEventListener('input', updateInputGain);
     crunchSlider.addEventListener('input', updateMasterSettings);
+    bassSlider.addEventListener('input', updateMasterSettings);
     stereoSlider.addEventListener('input', updateMasterSettings);
     reverbSlider.addEventListener('input', updateMasterSettings);
     compSlider.addEventListener('input', updateMasterSettings);
@@ -1440,6 +1561,7 @@
       const length = take.buffer.length;
       const sampleRate = take.buffer.sampleRate;
 
+      // 1. SP-1200 quantization & sample hold
       const crushedBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
       const step = Math.pow(0.5, p.bits - 1);
       const holdSamples = Math.max(1, sampleRate / p.sr);
@@ -1461,35 +1583,45 @@
         }
       }
 
+      // 2. Apply Mid/Side stereo widening offline safely
+      const msBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
+      const inL = crushedBuffer.getChannelData(0);
+      const inR = crushedBuffer.getChannelData(1);
+      const outL = msBuffer.getChannelData(0);
+      const outR = msBuffer.getChannelData(1);
+      const alpha = Math.min(0.5, (2 * Math.PI * 180) / sampleRate);
+      let lpSide = 0;
+
+      for (let i = 0; i < length; i++) {
+        const l = inL[i];
+        const r = inR[i];
+        const mid = 0.5 * (l + r);
+        const side = 0.5 * (l - r);
+        lpSide += alpha * (side - lpSide);
+        const sideHi = side - lpSide;
+        const boostedSide = sideHi * (1 + p.width * 1.15);
+        outL[i] = mid + boostedSide;
+        outR[i] = mid - boostedSide;
+      }
+
+      // 3. Offline mastering chain (Bass EQ + Warm filter + Reverb + Compressor + Limiter)
       const tailSamples = Math.floor(sampleRate * 1.4);
       const offlineCtx = new OfflineAudioContext(2, length + tailSamples, sampleRate);
       const srcNode = offlineCtx.createBufferSource();
-      srcNode.buffer = crushedBuffer;
+      srcNode.buffer = msBuffer;
 
       const shaper = offlineCtx.createWaveShaper();
       shaper.curve = makeWarmCurve(p.c);
+
+      const bassEq = offlineCtx.createBiquadFilter();
+      bassEq.type = 'lowshelf';
+      bassEq.frequency.value = 95;
+      bassEq.gain.value = p.bassDb;
 
       const lpf = offlineCtx.createBiquadFilter();
       lpf.type = 'lowpass';
       lpf.frequency.value = p.cutoff;
       lpf.Q.value = 0.7 + p.c * 0.35;
-
-      const delL = offlineCtx.createDelay(0.05);
-      const delR = offlineCtx.createDelay(0.05);
-      const wGain = offlineCtx.createGain();
-      delL.delayTime.value = 0.007 + p.width * 0.011;
-      delR.delayTime.value = 0.013 + p.width * 0.015;
-      wGain.gain.value = p.width * 0.72;
-
-      const postStereo = offlineCtx.createGain();
-      srcNode.connect(shaper);
-      shaper.connect(lpf);
-      lpf.connect(postStereo);
-      lpf.connect(delL);
-      lpf.connect(delR);
-      delL.connect(wGain);
-      delR.connect(wGain);
-      wGain.connect(postStereo);
 
       const revHp = offlineCtx.createBiquadFilter();
       revHp.type = 'highpass';
@@ -1503,8 +1635,11 @@
       revGain.gain.value = p.revMix;
 
       const preComp = offlineCtx.createGain();
-      postStereo.connect(preComp);
-      postStereo.connect(revHp);
+      srcNode.connect(shaper);
+      shaper.connect(bassEq);
+      bassEq.connect(lpf);
+      lpf.connect(preComp);
+      lpf.connect(revHp);
       revHp.connect(revLp);
       revLp.connect(conv);
       conv.connect(revGain);
