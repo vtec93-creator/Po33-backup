@@ -103,7 +103,7 @@
       border-radius: 2px;
     }
 
-    /* LCD Screen (SP-1200 inspired) */
+    /* LCD Screen */
     .lcd-bezel {
       background: #222320;
       padding: 8px;
@@ -126,9 +126,29 @@
     .lcd-top {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.05em;
+    }
+
+    .clip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 5px;
+      border: 1px solid rgba(27, 36, 22, 0.45);
+      border-radius: 2px;
+      font-size: 9px;
+      font-weight: 800;
+      transition: background 0.08s ease, color 0.08s ease;
+    }
+
+    .clip-badge.active {
+      background: #FF2E1A;
+      color: #FFF;
+      border-color: #900;
+      box-shadow: 0 0 6px rgba(255, 46, 26, 0.8);
     }
 
     .lcd-main {
@@ -138,6 +158,40 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    /* Input level meter bar inside LCD */
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .meter-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(27, 36, 22, 0.16);
+      border: 1px solid rgba(27, 36, 22, 0.4);
+      border-radius: 1px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--lcd-ink);
+      transition: width 0.04s linear, background 0.06s linear;
+    }
+
+    .meter-fill.hot {
+      background: #D94E00;
+    }
+
+    .meter-fill.clip {
+      background: #FF2E1A;
     }
 
     .lcd-sub {
@@ -151,14 +205,14 @@
 
     canvas#scope {
       width: 100%;
-      height: 58px;
+      height: 52px;
       display: block;
       background: rgba(27, 36, 22, 0.08);
       border: 1px solid rgba(27, 36, 22, 0.22);
       border-radius: 2px;
     }
 
-    /* Monitor & Warning Strip */
+    /* Monitor & FX Toggle */
     .monitor-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -187,11 +241,6 @@
     .btn-key:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 var(--chassis-border);
-    }
-
-    .btn-key:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
 
     .led {
@@ -234,15 +283,15 @@
       box-shadow: 0 3px 0 var(--te-orange-dim);
     }
 
-    /* Crunch Fader Section */
+    /* Fader Panels */
     .fader-panel {
       background: var(--chassis-dark);
       border: 1.5px solid var(--chassis-border);
       border-radius: 4px;
-      padding: 12px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .fader-header {
@@ -254,12 +303,24 @@
       letter-spacing: 0.06em;
     }
 
+    .fader-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .fader-val {
       background: #1A1A1A;
       color: var(--te-orange);
       padding: 2px 6px;
       border-radius: 2px;
       font-size: 11px;
+      min-width: 42px;
+      text-align: center;
+    }
+
+    .fader-val.gain-val {
+      color: #FFF;
     }
 
     input[type="range"] {
@@ -277,13 +338,17 @@
       -webkit-appearance: none;
       appearance: none;
       width: 28px;
-      height: 36px;
+      height: 32px;
       background: var(--te-orange);
       border: 2px solid #1A1A1A;
       border-radius: 3px;
       cursor: pointer;
       box-shadow: 0 2px 0 #000;
       background-image: linear-gradient(90deg, transparent 46%, #FFF 46%, #FFF 54%, transparent 54%);
+    }
+
+    input[type="range"].gain-slider::-webkit-slider-thumb {
+      background-color: var(--sp-blue);
     }
 
     .fader-scale {
@@ -306,7 +371,7 @@
       color: #FFF;
       border: 1.5px solid #1A1A1A;
       border-radius: 4px;
-      padding: 16px 12px;
+      padding: 15px 12px;
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 800;
@@ -339,7 +404,7 @@
       color: #FFF;
       border: 1.5px solid #1A1A1A;
       border-radius: 4px;
-      padding: 16px 12px;
+      padding: 15px 12px;
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 800;
@@ -412,13 +477,21 @@
       <div class="lcd-screen">
         <div class="lcd-top">
           <span id="lcdMode">MODE: SP-1200</span>
+          <span id="clipBadge" class="clip-badge">CLIP</span>
           <span id="lcdLive">LIVE: OFF</span>
         </div>
         <div class="lcd-main">
           <span id="lcdStatus">READY</span>
           <span id="lcdTime">00:00.0</span>
         </div>
-        <canvas id="scope" width="360" height="58"></canvas>
+        <div class="meter-wrap">
+          <span>IN</span>
+          <div class="meter-track">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+          <span id="meterDb">-∞dB</span>
+        </div>
+        <canvas id="scope" width="360" height="52"></canvas>
         <div class="lcd-sub">
           <span id="lcdHint">USA AURICULARES PARA MONITOR</span>
           <span id="lcdRate">SR: 26040Hz</span>
@@ -437,16 +510,34 @@
       </button>
     </div>
 
+    <!-- Input Gain Fader -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>CRUNCH / 12-BIT + SSM2044</span>
-        <span id="crunchVal" class="fader-val">65%</span>
+        <span>INPUT GAIN (PO-33 LEVEL)</span>
+        <div class="fader-header-right">
+          <span id="ledClip" class="led" title="Clip indicator"></span>
+          <span id="gainVal" class="fader-val gain-val">50%</span>
+        </div>
       </div>
-      <input id="crunchSlider" type="range" min="0" max="100" value="65" />
+      <input id="gainSlider" class="gain-slider" type="range" min="10" max="150" value="50" />
       <div class="fader-scale">
-        <span>WARM</span>
-        <span>CLASSIC 12-BIT</span>
-        <span>GRITTY</span>
+        <span>-20dB</span>
+        <span>CLEAN</span>
+        <span>+3.5dB</span>
+      </div>
+    </div>
+
+    <!-- Warmth / 12-Bit Filter Fader -->
+    <div class="fader-panel">
+      <div class="fader-header">
+        <span>WARMTH / 12-BIT + SSM2044</span>
+        <span id="crunchVal" class="fader-val">0%</span>
+      </div>
+      <input id="crunchSlider" type="range" min="0" max="100" value="0" />
+      <div class="fader-scale">
+        <span>WARM CLEAN</span>
+        <span>CLASSIC SP</span>
+        <span>DARK 12-BIT</span>
       </div>
     </div>
 
@@ -463,16 +554,16 @@
     </button>
 
     <div class="footer-note">
-      Entrada optimizada para PO-33 (sin cancelación de eco ni AGC).<br />
-      Alterna entre <b>ORIGINAL</b> y <b>SP-1200</b> al vuelo mientras suena o monitorizas.
+      Ajusta <b>INPUT GAIN</b> hasta que el LED <b>CLIP</b> no se encienda.<br />
+      Alterna entre <b>ORIGINAL</b> y <b>SP-1200</b> al vuelo mientras suena.
     </div>
   </div>
 
   <script>
-    const TARGET_SR = 26040;
     let audioCtx = null;
     let mediaStream = null;
     let sourceNode = null;
+    let inputGainNode = null;
     let processorNode = null;
     let analyserNode = null;
     let lpfNode = null;
@@ -497,12 +588,22 @@
     let heldL = 0;
     let heldR = 0;
 
+    // Input metering & clip hold
+    let currentPeak = 0;
+    let clipHoldUntil = 0;
+
     // UI Elements
     const btnMonitor = document.getElementById('btnMonitor');
     const ledMonitor = document.getElementById('ledMonitor');
     const btnToggleFx = document.getElementById('btnToggleFx');
     const fxLabel = document.getElementById('fxLabel');
     const ledFx = document.getElementById('ledFx');
+    const gainSlider = document.getElementById('gainSlider');
+    const gainVal = document.getElementById('gainVal');
+    const ledClip = document.getElementById('ledClip');
+    const clipBadge = document.getElementById('clipBadge');
+    const meterFill = document.getElementById('meterFill');
+    const meterDb = document.getElementById('meterDb');
     const crunchSlider = document.getElementById('crunchSlider');
     const crunchVal = document.getElementById('crunchVal');
     const btnRec = document.getElementById('btnRec');
@@ -516,26 +617,37 @@
     const lcdStatus = document.getElementById('lcdStatus');
     const lcdTime = document.getElementById('lcdTime');
     const lcdHint = document.getElementById('lcdHint');
+    const lcdRate = document.getElementById('lcdRate');
     const canvas = document.getElementById('scope');
     const ctx = canvas.getContext('2d');
 
-    function makeSaturationCurve(amount) {
-      const k = 1 + amount * 18;
+    // Very gentle analog warmth curve (no harsh distortion)
+    function makeWarmCurve(amount) {
+      const k = amount * 1.4; // Soft saturation only
       const samples = 1024;
       const curve = new Float32Array(samples);
       for (let i = 0; i < samples; i++) {
         const x = (i * 2) / samples - 1;
-        curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
+        curve[i] = k < 0.01 ? x : Math.tanh(x * (1 + k)) / Math.tanh(1 + k);
       }
       return curve;
     }
 
-    function getCrunchParams() {
+    // Recalibrated SP-1200 parameters: clean, warm, musical across the entire slider
+    function getWarmthParams() {
       const c = parseInt(crunchSlider.value, 10) / 100; // 0..1
-      const bits = Math.round(14 - c * 6); // 14 down to 8 (around 10-12 at 65%)
-      const sr = Math.round(32000 - c * 14000); // ~22.9kHz to 26kHz sweet spot
-      const cutoff = Math.round(12500 - c * 5200); // SSM2044 low-pass rolloff
+      const bits = Math.round(13 - c * 2); // 13-bit down to 11-bit (stays classic SP-1200, never 8-bit fuzz)
+      const sr = Math.round(28000 - c * 6000); // 28kHz -> 22kHz (centered on 26040Hz)
+      const cutoff = Math.round(13500 - c * 6500); // Warm SSM2044 low-pass rolloff
       return { c, bits, sr, cutoff };
+    }
+
+    function updateInputGain() {
+      const g = parseInt(gainSlider.value, 10) / 100;
+      gainVal.textContent = `${gainSlider.value}%`;
+      if (inputGainNode && audioCtx) {
+        inputGainNode.gain.setTargetAtTime(g, audioCtx.currentTime, 0.015);
+      }
     }
 
     function updateFxRouting() {
@@ -551,14 +663,15 @@
     }
 
     function updateFilterAndDrive() {
-      const { c, cutoff } = getCrunchParams();
+      const { c, sr, cutoff } = getWarmthParams();
       crunchVal.textContent = `${crunchSlider.value}%`;
+      lcdRate.textContent = `SR: ${sr}Hz`;
       if (lpfNode && audioCtx) {
         lpfNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.02);
-        lpfNode.Q.setTargetAtTime(0.9 + c * 1.4, audioCtx.currentTime, 0.02);
+        lpfNode.Q.setTargetAtTime(0.7 + c * 0.6, audioCtx.currentTime, 0.02);
       }
       if (shaperNode) {
-        shaperNode.curve = makeSaturationCurve(c);
+        shaperNode.curve = makeWarmCurve(c);
       }
     }
 
@@ -570,6 +683,7 @@
         await audioCtx.resume();
       }
       if (!masterGain) {
+        inputGainNode = audioCtx.createGain();
         dryGain = audioCtx.createGain();
         wetGain = audioCtx.createGain();
         masterGain = audioCtx.createGain();
@@ -588,14 +702,27 @@
           const outL = e.outputBuffer.getChannelData(0);
           const outR = e.outputBuffer.getChannelData(1);
 
-          // Record clean incoming signal when recording
+          // Peak meter & clip detection
+          let blockPeak = 0;
+          for (let i = 0; i < inL.length; i++) {
+            const absL = Math.abs(inL[i]);
+            const absR = Math.abs(inR[i]);
+            if (absL > blockPeak) blockPeak = absL;
+            if (absR > blockPeak) blockPeak = absR;
+          }
+          currentPeak = Math.max(blockPeak, currentPeak * 0.72);
+          if (blockPeak >= 0.95) {
+            clipHoldUntil = performance.now() + 1200;
+          }
+
+          // Record clean incoming signal (after input gain)
           if (isRecording) {
             recordedLeft.push(new Float32Array(inL));
             recordedRight.push(new Float32Array(inR));
             recordedLength += inL.length;
           }
 
-          const { bits, sr } = getCrunchParams();
+          const { bits, sr } = getWarmthParams();
           const step = Math.pow(0.5, bits - 1);
           const holdSamples = Math.max(1, audioCtx.sampleRate / sr);
 
@@ -611,7 +738,11 @@
           }
         };
 
-        // Wet chain: processor -> shaper -> SSM2044 LPF -> wetGain -> master
+        // Input gain feeds both dry and wet paths
+        inputGainNode.connect(processorNode);
+        inputGainNode.connect(dryGain);
+
+        // Wet chain: processor -> gentle warm shaper -> SSM2044 LPF -> wetGain -> master
         processorNode.connect(shaperNode);
         shaperNode.connect(lpfNode);
         lpfNode.connect(wetGain);
@@ -623,6 +754,7 @@
         masterGain.connect(analyserNode);
         analyserNode.connect(audioCtx.destination);
 
+        updateInputGain();
         updateFilterAndDrive();
         updateFxRouting();
         drawScope();
@@ -645,12 +777,10 @@
     }
 
     function connectInputToMonitor(enable) {
-      if (!sourceNode || !processorNode || !dryGain) return;
-      try { sourceNode.disconnect(processorNode); } catch (_) {}
-      try { sourceNode.disconnect(dryGain); } catch (_) {}
+      if (!sourceNode || !inputGainNode) return;
+      try { sourceNode.disconnect(inputGainNode); } catch (_) {}
       if (enable) {
-        sourceNode.connect(processorNode);
-        sourceNode.connect(dryGain);
+        sourceNode.connect(inputGainNode);
       }
     }
 
@@ -701,6 +831,7 @@
       }
     });
 
+    gainSlider.addEventListener('input', updateInputGain);
     crunchSlider.addEventListener('input', updateFilterAndDrive);
 
     // Record button
@@ -719,9 +850,7 @@
         isRecording = true;
         recStartTime = performance.now();
 
-        // Keep input feeding the processor to capture clean signal
         connectInputToMonitor(true);
-        // If monitor is off, mute master output during recording to prevent feedback
         masterGain.gain.setTargetAtTime(isMonitoring ? 1 : 0, audioCtx.currentTime, 0.01);
 
         btnRec.classList.add('recording');
@@ -736,7 +865,6 @@
         ledRec.className = 'led';
         recLabel.textContent = 'REC';
 
-        // Restore output volume and disconnect mic if not monitoring
         masterGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.01);
         if (!isMonitoring) connectInputToMonitor(false);
 
@@ -789,6 +917,7 @@
       playSource = audioCtx.createBufferSource();
       playSource.buffer = recordedBuffer;
       playSource.loop = true;
+      // Route playback directly to processor/dry so input gain doesn't double-gain the loop
       playSource.connect(processorNode);
       playSource.connect(dryGain);
       playSource.start(0);
@@ -803,11 +932,10 @@
       lcdStatus.textContent = 'RENDERING...';
       btnExport.disabled = true;
 
-      const { c, bits, sr, cutoff } = getCrunchParams();
+      const { c, bits, sr, cutoff } = getWarmthParams();
       const length = recordedBuffer.length;
       const sampleRate = recordedBuffer.sampleRate;
 
-      // Apply bitcrushing & zero-order hold offline
       const crushedBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
       const step = Math.pow(0.5, bits - 1);
       const holdSamples = Math.max(1, sampleRate / sr);
@@ -832,12 +960,12 @@
       srcNode.buffer = crushedBuffer;
 
       const shaper = offlineCtx.createWaveShaper();
-      shaper.curve = makeSaturationCurve(c);
+      shaper.curve = makeWarmCurve(c);
 
       const lpf = offlineCtx.createBiquadFilter();
       lpf.type = 'lowpass';
       lpf.frequency.value = cutoff;
-      lpf.Q.value = 0.9 + c * 1.4;
+      lpf.Q.value = 0.7 + c * 0.6;
 
       srcNode.connect(shaper);
       shaper.connect(lpf);
@@ -867,18 +995,18 @@
       const setUint16 = (data) => { view.setUint16(pos, data, true); pos += 2; };
       const setUint32 = (data) => { view.setUint32(pos, data, true); pos += 4; };
 
-      setUint32(0x46464952); // "RIFF"
+      setUint32(0x46464952);
       setUint32(length - 8);
-      setUint32(0x45564157); // "WAVE"
-      setUint32(0x20746d66); // "fmt "
+      setUint32(0x45564157);
+      setUint32(0x20746d66);
       setUint32(16);
-      setUint16(1); // PCM
+      setUint16(1);
       setUint16(numOfChan);
       setUint32(buffer.sampleRate);
       setUint32(buffer.sampleRate * 2 * numOfChan);
       setUint16(numOfChan * 2);
       setUint16(16);
-      setUint32(0x61746164); // "data"
+      setUint32(0x61746164);
       setUint32(length - pos - 4);
 
       const channels = [];
@@ -909,6 +1037,26 @@
       if (isRecording) {
         lcdTime.textContent = formatTime((performance.now() - recStartTime) / 1000);
       }
+
+      // Update level meter & CLIP indicator
+      const pct = Math.min(100, currentPeak * 100);
+      meterFill.style.width = `${pct.toFixed(1)}%`;
+      const isClipping = performance.now() < clipHoldUntil;
+
+      if (currentPeak > 0.001) {
+        const db = 20 * Math.log10(currentPeak);
+        meterDb.textContent = `${Math.max(-60, db).toFixed(0)}dB`;
+      } else {
+        meterDb.textContent = '-∞dB';
+      }
+
+      meterFill.classList.toggle('clip', isClipping || currentPeak >= 0.92);
+      meterFill.classList.toggle('hot', !isClipping && currentPeak >= 0.72 && currentPeak < 0.92);
+      clipBadge.classList.toggle('active', isClipping);
+      ledClip.className = isClipping ? 'led red' : 'led';
+
+      currentPeak *= 0.9;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (!analyserNode) return;
 
