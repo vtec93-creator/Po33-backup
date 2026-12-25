@@ -303,6 +303,13 @@
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.05em;
+      gap: 6px;
+    }
+
+    .fader-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .fader-header-right {
@@ -601,11 +608,11 @@
         <div class="brand-title">
           SP-1200 <span class="badge-te">K.O.</span>
         </div>
-        <div class="brand-sub">PO-33 MASTERING SUITE // M/S + LOW END EQ</div>
+        <div class="brand-sub">PO-33 MASTERING SUITE // PUNCHY LOWS + PAD 5</div>
       </div>
       <div class="specs-tag">
-        M/S STEREO + BASS<br />
-        EQ + COMP + LIM
+        PAD 5 HOT IN<br />
+        SUB + PUNCH + M/S
       </div>
     </div>
 
@@ -646,27 +653,30 @@
       </button>
     </div>
 
-    <!-- Input Gain Fader: 100% now equals previous 150% sweet spot -->
+    <!-- Input Gain Fader: Soft-knees PO-33 Pad 5 hot signal cleanly without harsh clipping -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>INPUT GAIN (100% = SWEET)</span>
+        <span>INPUT GAIN (PO-33 PAD 5 HOT)</span>
         <div class="fader-header-right">
           <span id="ledClip" class="led" title="Clip indicator"></span>
           <span id="gainVal" class="fader-val gain-val">100%</span>
         </div>
       </div>
-      <input id="gainSlider" class="gain-slider" type="range" min="0" max="125" value="100" />
+      <input id="gainSlider" class="gain-slider" type="range" min="0" max="140" value="100" />
       <div class="fader-scale">
         <span>MUTE</span>
-        <span>SWEET 100%</span>
-        <span>+HOT</span>
+        <span>PAD 5 CLEAN</span>
+        <span>+DRIVE</span>
       </div>
     </div>
 
-    <!-- SP-1200 Crunch Fader -->
+    <!-- SP-1200 Crunch Fader with dedicated ON/OFF button -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>SP-1200 / BITCOOKER + FILTER</span>
+        <div class="fader-title-group">
+          <span>SP-1200 / BITCOOKER</span>
+          <button id="btnSp1200" class="fx-toggle-btn on" type="button">ON</button>
+        </div>
         <span id="crunchVal" class="fader-val">15%</span>
       </div>
       <input id="crunchSlider" type="range" min="0" max="100" value="15" />
@@ -677,30 +687,30 @@
       </div>
     </div>
 
-    <!-- Low End EQ (BASS BOOST) + STEREOIZER (True Mid/Side) -->
+    <!-- Low End Body & Kick Punch + Stereoizer -->
     <div class="master-fx-grid">
       <div class="fx-mini-card">
         <div class="fx-mini-top">
-          <span>BASS EQ (~95Hz)</span>
+          <span>LOW BODY / KICK</span>
           <button id="btnBass" class="fx-toggle-btn on" type="button">ON</button>
         </div>
-        <input id="bassSlider" class="fx-slider" type="range" min="0" max="100" value="55" />
+        <input id="bassSlider" class="fx-slider" type="range" min="0" max="100" value="68" />
         <div class="fader-scale">
           <span>FLAT</span>
-          <span id="bassVal">55%</span>
-          <span>+PUNCH</span>
+          <span id="bassVal">68%</span>
+          <span>+THUMP</span>
         </div>
       </div>
 
       <div class="fx-mini-card">
         <div class="fx-mini-top">
-          <span>STEREOIZER (M/S)</span>
+          <span>STEREOIZER</span>
           <button id="btnStereo" class="fx-toggle-btn on" type="button">ON</button>
         </div>
-        <input id="stereoSlider" class="fx-slider" type="range" min="0" max="100" value="40" />
+        <input id="stereoSlider" class="fx-slider" type="range" min="0" max="100" value="55" />
         <div class="fader-scale">
           <span>MONO</span>
-          <span id="stereoVal">40%</span>
+          <span id="stereoVal">55%</span>
           <span>WIDE</span>
         </div>
       </div>
@@ -737,7 +747,7 @@
 
     <div class="fader-panel">
       <div class="fader-header">
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div class="fader-title-group">
           <span>LIMITER</span>
           <button id="btnLim" class="fx-toggle-btn on" type="button">ON</button>
         </div>
@@ -771,8 +781,8 @@
     </div>
 
     <div class="footer-note">
-      <b>BASS EQ</b> refuerza los graves (~95 Hz) y <b>STEREOIZER (M/S)</b> ensancha solo la señal Side sin efecto peine.<br />
-      <b>INPUT GAIN 100%</b> equivale al nivel dulce anterior del 150%.
+      <b>INPUT GAIN</b> absorbe el volumen del PO-33 en <b>Pad 5</b> con suavidad sin distorsión dura y menos ruido.<br />
+      <b>LOW BODY / KICK</b> da cuerpo en graves/bombo, y <b>STEREOIZER</b> ensancha con retardo corto Haas + M/S.
     </div>
   </div>
 
@@ -781,14 +791,21 @@
     let mediaStream = null;
     let sourceNode = null;
     let inputGainNode = null;
+    let inputSoftSatNode = null;
     let lpfNode = null;
     let shaperNode = null;
-    let bassEqNode = null;
+    let subShelfNode = null;
+    let kickPunchNode = null;
     let dryGain = null;
     let wetGain = null;
     let masterGain = null;
 
-    // True Mid/Side Stereoizer nodes
+    // Stereoizer nodes (Haas micro-delay + M/S width)
+    let stereoDelayL = null;
+    let stereoDelayR = null;
+    let stereoDelayGainL = null;
+    let stereoDelayGainR = null;
+    let stereoDirectGain = null;
     let msWorkletNode = null;
     let msWorkletReady = false;
 
@@ -815,7 +832,8 @@
           return [
             { name: 'bits', defaultValue: 12.6, minValue: 10.5, maxValue: 16, automationRate: 'k-rate' },
             { name: 'targetSr', defaultValue: 26040, minValue: 18000, maxValue: 48000, automationRate: 'k-rate' },
-            { name: 'amount', defaultValue: 0.15, minValue: 0, maxValue: 1, automationRate: 'k-rate' }
+            { name: 'amount', defaultValue: 0.15, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
+            { name: 'enabled', defaultValue: 1, minValue: 0, maxValue: 1, automationRate: 'k-rate' }
           ];
         }
 
@@ -840,7 +858,9 @@
 
           const bits = parameters.bits[0];
           const targetSr = parameters.targetSr[0];
-          const amount = parameters.amount[0];
+          const rawAmount = parameters.amount[0];
+          const enabled = parameters.enabled[0] > 0.5;
+          const amount = enabled ? rawAmount : 0;
 
           const step = Math.pow(0.5, bits - 1);
           const holdSamples = Math.max(1, sampleRate / targetSr);
@@ -856,7 +876,7 @@
             if (absL > blockPeak) blockPeak = absL;
             if (absR > blockPeak) blockPeak = absR;
 
-            if (amount <= 0.002) {
+            if (!enabled || amount <= 0.002) {
               if (outL) outL[i] = sL;
               if (outR) outR[i] = sR;
               continue;
@@ -888,20 +908,17 @@
       registerProcessor('sp1200-processor', SP1200Processor);
     `;
 
-    // True Mid/Side stereoizer with gentle high-frequency side width & mono-safe low end
     const MS_WORKLET_CODE = `
       class MidSideStereoizer extends AudioWorkletProcessor {
         static get parameterDescriptors() {
           return [
-            { name: 'width', defaultValue: 0.4, minValue: 0, maxValue: 1.5, automationRate: 'k-rate' }
+            { name: 'width', defaultValue: 0.55, minValue: 0, maxValue: 2.0, automationRate: 'k-rate' }
           ];
         }
 
         constructor() {
           super();
-          // Simple 1-pole low-pass state for side channel so bass stays centered
           this.sideLpL = 0;
-          this.sideLpR = 0;
         }
 
         process(inputs, outputs, parameters) {
@@ -915,8 +932,7 @@
           const outR = output.length > 1 ? output[1] : outL;
           const width = parameters.width[0];
 
-          // ~180 Hz crossover alpha
-          const alpha = Math.min(0.5, (2 * Math.PI * 180) / sampleRate);
+          const alpha = Math.min(0.5, (2 * Math.PI * 175) / sampleRate);
 
           for (let i = 0; i < inL.length; i++) {
             const l = inL[i];
@@ -925,11 +941,10 @@
             const mid = 0.5 * (l + r);
             const side = 0.5 * (l - r);
 
-            // High-pass side so sub/bass stays clean and punchy in the center
             this.sideLpL += alpha * (side - this.sideLpL);
             const sideHi = side - this.sideLpL;
 
-            const boostedSide = sideHi * (1 + width * 1.15);
+            const boostedSide = sideHi * (1 + width * 1.8);
             if (outL) outL[i] = mid + boostedSide;
             if (outR) outR[i] = mid - boostedSide;
           }
@@ -946,6 +961,7 @@
     let activePlayingId = null;
 
     let fxEnabled = true;
+    let sp1200Enabled = true;
     let bassEnabled = true;
     let stereoEnabled = true;
     let reverbEnabled = true;
@@ -976,6 +992,7 @@
     const meterFill = document.getElementById('meterFill');
     const meterDb = document.getElementById('meterDb');
 
+    const btnSp1200 = document.getElementById('btnSp1200');
     const crunchSlider = document.getElementById('crunchSlider');
     const crunchVal = document.getElementById('crunchVal');
 
@@ -1034,8 +1051,19 @@
       return impulse;
     }
 
+    // Gentle analog soft-knee saturation for PO-33 Pad 5 hot input
+    function makePad5SoftSatCurve(drive = 1.35) {
+      const samples = 2048;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = Math.tanh(x * drive) / Math.tanh(drive);
+      }
+      return curve;
+    }
+
     function makeWarmCurve(amount) {
-      const k = amount * 0.75;
+      const k = amount * 0.7;
       const samples = 1024;
       const curve = new Float32Array(samples);
       for (let i = 0; i < samples; i++) {
@@ -1046,42 +1074,48 @@
     }
 
     function getMasterParams() {
-      const c = parseInt(crunchSlider.value, 10) / 100;
+      const spActive = sp1200Enabled && fxEnabled;
+      const c = spActive ? parseInt(crunchSlider.value, 10) / 100 : 0;
       const bits = 13 - c * 1.4;
       const sr = Math.round(28000 - c * 2200);
-      const cutoff = Math.round(14500 - c * 5800);
+      const cutoff = spActive ? Math.round(15000 - c * 5200) : 18500;
 
-      // Bass shelf around 95 Hz (0 to +7.5 dB like Koala EQ low boost)
-      const bassAmt = bassEnabled ? parseInt(bassSlider.value, 10) / 100 : 0;
-      const bassDb = bassAmt * 7.5;
+      // Rich low-end body (~72 Hz shelf) + kick punch (~125 Hz peak) without mud or harshness
+      const bassAmt = bassEnabled && fxEnabled ? parseInt(bassSlider.value, 10) / 100 : 0;
+      const subDb = bassAmt * 8.5;
+      const punchDb = bassAmt * 5.0;
 
-      const width = stereoEnabled ? parseInt(stereoSlider.value, 10) / 100 : 0;
-      const revMix = reverbEnabled ? (parseInt(reverbSlider.value, 10) / 100) * 0.38 : 0;
+      const width = stereoEnabled && fxEnabled ? parseInt(stereoSlider.value, 10) / 100 : 0;
+      const revMix = reverbEnabled && fxEnabled ? (parseInt(reverbSlider.value, 10) / 100) * 0.38 : 0;
 
-      const compAmt = compEnabled ? parseInt(compSlider.value, 10) / 100 : 0;
-      const compThreshold = -10 - compAmt * 16;
-      const compRatio = 2.0 + compAmt * 4.5;
-      const compMakeup = 1 + compAmt * 0.22;
+      const compAmt = compEnabled && fxEnabled ? parseInt(compSlider.value, 10) / 100 : 0;
+      const compThreshold = -11 - compAmt * 15;
+      const compRatio = 2.2 + compAmt * 4.2;
+      const compMakeup = 1 + compAmt * 0.2;
 
-      const limAmt = limEnabled ? parseInt(limSlider.value, 10) / 100 : 0;
-      const limThreshold = -2 - limAmt * 8;
-      const limDrive = 1 + limAmt * 0.65;
+      const limAmt = limEnabled && fxEnabled ? parseInt(limSlider.value, 10) / 100 : 0;
+      const limThreshold = -2.5 - limAmt * 7.5;
+      const limDrive = 1 + limAmt * 0.55;
 
       return {
         c, bits, sr, cutoff,
-        bassDb, width, revMix,
+        subDb, punchDb, width, revMix,
         compAmt, compThreshold, compRatio, compMakeup,
         limAmt, limThreshold, limDrive
       };
     }
 
     function updateInputGain() {
-      // 100% on the new slider matches the previous 150% level (1.5 * 0.65 = 0.975)
+      // Pad 5 hot input: scale up to ~1.35 at 100% while soft-saturation prevents harsh digital clipping
       const raw = parseInt(gainSlider.value, 10) / 100;
-      const scaledGain = raw * 0.975;
+      const scaledGain = raw * 1.35;
       gainVal.textContent = `${gainSlider.value}%`;
       if (inputGainNode && audioCtx) {
         inputGainNode.gain.setTargetAtTime(scaledGain, audioCtx.currentTime, 0.015);
+      }
+      if (inputSoftSatNode) {
+        const satDrive = 1.15 + Math.max(0, raw - 0.6) * 1.4;
+        inputSoftSatNode.curve = makePad5SoftSatCurve(satDrive);
       }
     }
 
@@ -1093,7 +1127,7 @@
       reverbVal.textContent = `${reverbSlider.value}%`;
       compVal.textContent = `${compSlider.value}%`;
       limVal.textContent = `${limSlider.value}%`;
-      lcdRate.textContent = `SP: ${crunchSlider.value}%`;
+      lcdRate.textContent = sp1200Enabled ? `SP: ${crunchSlider.value}%` : 'SP: OFF';
 
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
@@ -1108,8 +1142,11 @@
         lcdMode.textContent = 'MODE: BYPASS';
       }
 
-      if (bassEqNode) {
-        bassEqNode.gain.setTargetAtTime(fxEnabled ? p.bassDb : 0, now, 0.02);
+      if (subShelfNode) {
+        subShelfNode.gain.setTargetAtTime(p.subDb, now, 0.02);
+      }
+      if (kickPunchNode) {
+        kickPunchNode.gain.setTargetAtTime(p.punchDb, now, 0.02);
       }
 
       if (lpfNode) {
@@ -1123,22 +1160,28 @@
         workletNode.parameters.get('bits').setTargetAtTime(p.bits, now, 0.02);
         workletNode.parameters.get('targetSr').setTargetAtTime(p.sr, now, 0.02);
         workletNode.parameters.get('amount').setTargetAtTime(p.c, now, 0.02);
+        workletNode.parameters.get('enabled').setTargetAtTime(sp1200Enabled && fxEnabled ? 1 : 0, now, 0.015);
       }
 
       if (msWorkletNode) {
-        msWorkletNode.parameters.get('width').setTargetAtTime(fxEnabled ? p.width : 0, now, 0.02);
+        msWorkletNode.parameters.get('width').setTargetAtTime(p.width, now, 0.02);
+      }
+      if (stereoDelayGainL && stereoDelayGainR) {
+        const haasMix = p.width * 0.32;
+        stereoDelayGainL.gain.setTargetAtTime(haasMix, now, 0.02);
+        stereoDelayGainR.gain.setTargetAtTime(haasMix, now, 0.02);
       }
 
       if (reverbWetGain) {
-        reverbWetGain.gain.setTargetAtTime(fxEnabled ? p.revMix : 0, now, 0.02);
+        reverbWetGain.gain.setTargetAtTime(p.revMix, now, 0.02);
       }
 
       if (compNode && compWetGain && compDryBridge) {
         compNode.threshold.setTargetAtTime(p.compThreshold, now, 0.02);
         compNode.ratio.setTargetAtTime(p.compRatio, now, 0.02);
-        compNode.knee.setTargetAtTime(12, now, 0.02);
-        compNode.attack.setTargetAtTime(0.008, now, 0.02);
-        compNode.release.setTargetAtTime(0.14, now, 0.02);
+        compNode.knee.setTargetAtTime(14, now, 0.02);
+        compNode.attack.setTargetAtTime(0.01, now, 0.02);
+        compNode.release.setTargetAtTime(0.15, now, 0.02);
         if (compEnabled && fxEnabled) {
           compWetGain.gain.setTargetAtTime(p.compMakeup, now, 0.02);
           compDryBridge.gain.setTargetAtTime(0, now, 0.02);
@@ -1150,7 +1193,7 @@
 
       if (limNode && limWetGain && limDryBridge) {
         limNode.threshold.setTargetAtTime(p.limThreshold, now, 0.02);
-        limNode.knee.setTargetAtTime(2, now, 0.02);
+        limNode.knee.setTargetAtTime(4, now, 0.02);
         limNode.ratio.setTargetAtTime(20, now, 0.02);
         limNode.attack.setTargetAtTime(0.002, now, 0.02);
         limNode.release.setTargetAtTime(0.08, now, 0.02);
@@ -1198,6 +1241,52 @@
       return { spOk, msOk };
     }
 
+    function buildStereoizerStage(context, inputNode, msOk) {
+      const postStereoBus = context.createGain();
+      const splitter = context.createChannelSplitter(2);
+      const merger = context.createChannelMerger(2);
+
+      const delL = context.createDelay(0.05);
+      const delR = context.createDelay(0.05);
+      delL.delayTime.value = 0.0085;
+      delR.delayTime.value = 0.0145;
+
+      const dGainL = context.createGain();
+      const dGainR = context.createGain();
+      dGainL.gain.value = 0.16;
+      dGainR.gain.value = 0.16;
+
+      inputNode.connect(splitter);
+      splitter.connect(delL, 0);
+      splitter.connect(delR, 1);
+      delL.connect(dGainL);
+      delR.connect(dGainR);
+      dGainL.connect(merger, 0, 1);
+      dGainR.connect(merger, 0, 0);
+
+      let msNode = null;
+      if (msOk && context.audioWorklet) {
+        msNode = new AudioWorkletNode(context, 'ms-stereoizer', {
+          numberOfInputs: 1,
+          numberOfOutputs: 1,
+          outputChannelCount: [2]
+        });
+        inputNode.connect(msNode);
+        msNode.connect(postStereoBus);
+      } else {
+        inputNode.connect(postStereoBus);
+      }
+
+      merger.connect(postStereoBus);
+
+      return {
+        postStereoBus,
+        msNode,
+        dGainL,
+        dGainR
+      };
+    }
+
     async function ensureAudioGraph() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1207,6 +1296,9 @@
       }
       if (!masterGain) {
         inputGainNode = audioCtx.createGain();
+        inputSoftSatNode = audioCtx.createWaveShaper();
+        inputSoftSatNode.curve = makePad5SoftSatCurve(1.35);
+
         dryGain = audioCtx.createGain();
         wetGain = audioCtx.createGain();
         masterGain = audioCtx.createGain();
@@ -1215,10 +1307,19 @@
         lpfNode.type = 'lowpass';
         shaperNode = audioCtx.createWaveShaper();
 
-        bassEqNode = audioCtx.createBiquadFilter();
-        bassEqNode.type = 'lowshelf';
-        bassEqNode.frequency.value = 95;
-        bassEqNode.gain.value = 4.0;
+        // Low body (~72 Hz shelf) + Kick punch (~125 Hz peak)
+        subShelfNode = audioCtx.createBiquadFilter();
+        subShelfNode.type = 'lowshelf';
+        subShelfNode.frequency.value = 72;
+        subShelfNode.gain.value = 5.5;
+
+        kickPunchNode = audioCtx.createBiquadFilter();
+        kickPunchNode.type = 'peaking';
+        kickPunchNode.frequency.value = 125;
+        kickPunchNode.Q.value = 1.25;
+        kickPunchNode.gain.value = 3.2;
+
+        inputGainNode.connect(inputSoftSatNode);
 
         recNode = audioCtx.createScriptProcessor(4096, 2, 2);
         const silentGain = audioCtx.createGain();
@@ -1233,7 +1334,7 @@
           recordedLength += inL.length;
         };
 
-        inputGainNode.connect(recNode);
+        inputSoftSatNode.connect(recNode);
         recNode.connect(silentGain);
         silentGain.connect(audioCtx.destination);
 
@@ -1247,36 +1348,27 @@
           workletNode.port.onmessage = (ev) => {
             if (ev.data && ev.data.type === 'peak') {
               currentPeak = Math.max(currentPeak, ev.data.peak);
-              if (ev.data.peak >= 0.95) {
+              if (ev.data.peak >= 0.96) {
                 clipHoldUntil = performance.now() + 1200;
               }
             }
           };
-          inputGainNode.connect(workletNode);
+          inputSoftSatNode.connect(workletNode);
           workletNode.connect(shaperNode);
         } else {
-          inputGainNode.connect(shaperNode);
+          inputSoftSatNode.connect(shaperNode);
         }
 
-        // Bass EQ + SP-1200 filter
-        shaperNode.connect(bassEqNode);
-        bassEqNode.connect(lpfNode);
+        shaperNode.connect(subShelfNode);
+        subShelfNode.connect(kickPunchNode);
+        kickPunchNode.connect(lpfNode);
 
-        // True Mid/Side Stereoizer
-        let postStereoBus = audioCtx.createGain();
-        if (msOk) {
-          msWorkletNode = new AudioWorkletNode(audioCtx, 'ms-stereoizer', {
-            numberOfInputs: 1,
-            numberOfOutputs: 1,
-            outputChannelCount: [2]
-          });
-          lpfNode.connect(msWorkletNode);
-          msWorkletNode.connect(postStereoBus);
-        } else {
-          lpfNode.connect(postStereoBus);
-        }
+        const stereoStage = buildStereoizerStage(audioCtx, lpfNode, msOk);
+        msWorkletNode = stereoStage.msNode;
+        stereoDelayGainL = stereoStage.dGainL;
+        stereoDelayGainR = stereoStage.dGainR;
+        const postStereoBus = stereoStage.postStereoBus;
 
-        // Reverb with low/high rolloff
         reverbLowCut = audioCtx.createBiquadFilter();
         reverbLowCut.type = 'highpass';
         reverbLowCut.frequency.value = 180;
@@ -1298,7 +1390,6 @@
         postStereoBus.connect(preCompBus);
         reverbWetGain.connect(preCompBus);
 
-        // Compressor
         compNode = audioCtx.createDynamicsCompressor();
         compWetGain = audioCtx.createGain();
         compDryBridge = audioCtx.createGain();
@@ -1311,7 +1402,6 @@
         compWetGain.connect(postCompBus);
         compDryBridge.connect(postCompBus);
 
-        // Limiter
         limNode = audioCtx.createDynamicsCompressor();
         limWetGain = audioCtx.createGain();
         limDryBridge = audioCtx.createGain();
@@ -1324,7 +1414,7 @@
         limDryBridge.connect(wetGain);
         wetGain.connect(masterGain);
 
-        inputGainNode.connect(dryGain);
+        inputSoftSatNode.connect(dryGain);
         dryGain.connect(masterGain);
 
         masterGain.connect(audioCtx.destination);
@@ -1445,6 +1535,13 @@
       }
     });
 
+    btnSp1200.addEventListener('click', () => {
+      sp1200Enabled = !sp1200Enabled;
+      btnSp1200.textContent = sp1200Enabled ? 'ON' : 'OFF';
+      btnSp1200.classList.toggle('on', sp1200Enabled);
+      updateMasterSettings();
+    });
+
     btnBass.addEventListener('click', () => {
       bassEnabled = !bassEnabled;
       btnBass.textContent = bassEnabled ? 'ON' : 'OFF';
@@ -1561,11 +1658,11 @@
       const length = take.buffer.length;
       const sampleRate = take.buffer.sampleRate;
 
-      // 1. SP-1200 quantization & sample hold
+      const spActive = sp1200Enabled && fxEnabled;
       const crushedBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
       const step = Math.pow(0.5, p.bits - 1);
       const holdSamples = Math.max(1, sampleRate / p.sr);
-      const blend = Math.min(1, p.c * 2.0);
+      const blend = spActive ? Math.min(1, p.c * 2.0) : 0;
 
       for (let ch = 0; ch < 2; ch++) {
         const src = take.buffer.getChannelData(ch);
@@ -1573,6 +1670,10 @@
         let hc = 0;
         let held = 0;
         for (let i = 0; i < length; i++) {
+          if (!spActive || p.c <= 0.002) {
+            dst[i] = src[i];
+            continue;
+          }
           hc += 1;
           if (hc >= holdSamples) {
             hc -= holdSamples;
@@ -1583,13 +1684,15 @@
         }
       }
 
-      // 2. Apply Mid/Side stereo widening offline safely
       const msBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
       const inL = crushedBuffer.getChannelData(0);
       const inR = crushedBuffer.getChannelData(1);
       const outL = msBuffer.getChannelData(0);
       const outR = msBuffer.getChannelData(1);
-      const alpha = Math.min(0.5, (2 * Math.PI * 180) / sampleRate);
+      const alpha = Math.min(0.5, (2 * Math.PI * 175) / sampleRate);
+      const delaySamplesL = Math.floor(0.0085 * sampleRate);
+      const delaySamplesR = Math.floor(0.0145 * sampleRate);
+      const haasMix = p.width * 0.32;
       let lpSide = 0;
 
       for (let i = 0; i < length; i++) {
@@ -1599,12 +1702,15 @@
         const side = 0.5 * (l - r);
         lpSide += alpha * (side - lpSide);
         const sideHi = side - lpSide;
-        const boostedSide = sideHi * (1 + p.width * 1.15);
-        outL[i] = mid + boostedSide;
-        outR[i] = mid - boostedSide;
+        const boostedSide = sideHi * (1 + p.width * 1.8);
+
+        const dL = i >= delaySamplesL ? inL[i - delaySamplesL] : 0;
+        const dR = i >= delaySamplesR ? inR[i - delaySamplesR] : 0;
+
+        outL[i] = mid + boostedSide + dR * haasMix;
+        outR[i] = mid - boostedSide + dL * haasMix;
       }
 
-      // 3. Offline mastering chain (Bass EQ + Warm filter + Reverb + Compressor + Limiter)
       const tailSamples = Math.floor(sampleRate * 1.4);
       const offlineCtx = new OfflineAudioContext(2, length + tailSamples, sampleRate);
       const srcNode = offlineCtx.createBufferSource();
@@ -1613,10 +1719,16 @@
       const shaper = offlineCtx.createWaveShaper();
       shaper.curve = makeWarmCurve(p.c);
 
-      const bassEq = offlineCtx.createBiquadFilter();
-      bassEq.type = 'lowshelf';
-      bassEq.frequency.value = 95;
-      bassEq.gain.value = p.bassDb;
+      const subShelf = offlineCtx.createBiquadFilter();
+      subShelf.type = 'lowshelf';
+      subShelf.frequency.value = 72;
+      subShelf.gain.value = p.subDb;
+
+      const kickPunch = offlineCtx.createBiquadFilter();
+      kickPunch.type = 'peaking';
+      kickPunch.frequency.value = 125;
+      kickPunch.Q.value = 1.25;
+      kickPunch.gain.value = p.punchDb;
 
       const lpf = offlineCtx.createBiquadFilter();
       lpf.type = 'lowpass';
@@ -1636,8 +1748,9 @@
 
       const preComp = offlineCtx.createGain();
       srcNode.connect(shaper);
-      shaper.connect(bassEq);
-      bassEq.connect(lpf);
+      shaper.connect(subShelf);
+      subShelf.connect(kickPunch);
+      kickPunch.connect(lpf);
       lpf.connect(preComp);
       lpf.connect(revHp);
       revHp.connect(revLp);
@@ -1648,15 +1761,15 @@
       const comp = offlineCtx.createDynamicsCompressor();
       comp.threshold.value = p.compThreshold;
       comp.ratio.value = p.compRatio;
-      comp.knee.value = 12;
-      comp.attack.value = 0.008;
-      comp.release.value = 0.14;
+      comp.knee.value = 14;
+      comp.attack.value = 0.01;
+      comp.release.value = 0.15;
       const compGain = offlineCtx.createGain();
       compGain.gain.value = compEnabled ? p.compMakeup : 1;
 
       const lim = offlineCtx.createDynamicsCompressor();
       lim.threshold.value = p.limThreshold;
-      lim.knee.value = 2;
+      lim.knee.value = 4;
       lim.ratio.value = 20;
       lim.attack.value = 0.002;
       lim.release.value = 0.08;
