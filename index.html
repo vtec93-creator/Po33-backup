@@ -2,2076 +2,934 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PO-33 Backup Manager — 16-bit 44.1kHz PCM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SP-1200 // K.O. PROCESSOR</title>
   <style>
-    /* =====================================================================
-       SISTEMA DE DISEÑO INDUSTRIAL (INSPIRACIÓN TEENAGE ENGINEERING / PO-33)
-       ===================================================================== */
     :root {
-      --bg-chassis: #e6e3dc;
-      --bg-surface: #efece6;
-      --bg-card: #f5f3ee;
-      --bg-lcd: #c9cfbc;
-      --bg-lcd-dark: #22261e;
-      --ink-black: #1a1a1a;
-      --ink-muted: #5a5955;
-      --tech-gray: #6e6e6e;
-      --tech-gray-light: #d4d0c8;
-      --te-orange: #ff5000;
-      --te-orange-dark: #d94400;
-      --led-red: #e52521;
-      --led-green: #1fa34a;
-      --border-thin: 1.5px solid #1a1a1a;
-      --border-thick: 2px solid #1a1a1a;
-      --shadow-hard: 3px 3px 0px #1a1a1a;
-      --shadow-hard-sm: 2px 2px 0px #1a1a1a;
-      --font-mono: "Courier New", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --radius: 4px;
+      --chassis-bg: #E6E4DF;
+      --chassis-dark: #D5D2CA;
+      --chassis-border: #1A1A1A;
+      --te-orange: #FF4D00;
+      --te-orange-dim: #C93D00;
+      --sp-blue: #2B5B84;
+      --lcd-bg: #9EA890;
+      --lcd-ink: #1B2416;
+      --led-off: #3A3A3A;
+      --led-green: #29CC5A;
+      --led-red: #FF2E1A;
+      --text-main: #181818;
+      --text-muted: #5A5852;
+      --mono: "JetBrains Mono", "SF Mono", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-chassis);
-      background-image:
-        radial-gradient(#c8c4bc 0.85px, transparent 0.85px);
-      background-size: 16px 16px;
-      color: var(--ink-black);
-      font-family: var(--font-mono);
-      line-height: 1.45;
-      min-height: 100vh;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    @media (min-width: 768px) {
-      .app-shell {
-        padding: 24px;
-      }
-    }
-
-    /* =====================================================================
-       CABECERA Y DISPLAY LCD
-       ===================================================================== */
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg-surface);
-      border: var(--border-thick);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow-hard);
-      margin-bottom: 20px;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .po-badge {
-      background: var(--ink-black);
-      color: var(--bg-surface);
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.08em;
-      padding: 8px 10px;
-      border-radius: var(--radius);
-      border: var(--border-thin);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.1;
-    }
-
-    .po-badge span {
-      color: var(--te-orange);
-      font-size: 10px;
-      margin-top: 2px;
-    }
-
-    .brand-title h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .brand-title p {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--ink-muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .sys-status-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .lcd-chip {
-      background: var(--bg-lcd);
-      border: var(--border-thin);
-      border-radius: 3px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--bg-lcd-dark);
-      text-transform: uppercase;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .led-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      border: 1px solid #1a1a1a;
-      background: #7a7a74;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .led-dot.green {
-      background: var(--led-green);
-      box-shadow: 0 0 6px rgba(31, 163, 74, 0.7);
-    }
-
-    .led-dot.red {
-      background: var(--led-red);
-      box-shadow: 0 0 7px rgba(229, 37, 33, 0.85);
-    }
-
-    .led-dot.orange {
-      background: var(--te-orange);
-      box-shadow: 0 0 7px rgba(255, 80, 0, 0.8);
-    }
-
-    .led-dot.blink {
-      animation: ledBlink 0.9s steps(2, start) infinite;
-    }
-
-    @keyframes ledBlink {
-      to { opacity: 0.25; }
-    }
-
-    /* =====================================================================
-       LAYOUT PRINCIPAL (2 COLUMNAS EN DESKTOP)
-       ===================================================================== */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    @media (min-width: 900px) {
-      .main-grid {
-        grid-template-columns: 1.05fr 1fr;
-        align-items: start;
-      }
-    }
-
-    .panel {
-      background: var(--bg-surface);
-      border: var(--border-thick);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-hard);
-      overflow: hidden;
-    }
-
-    .panel-header {
-      background: var(--tech-gray-light);
-      border-bottom: var(--border-thin);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .panel-tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border: 1px solid var(--ink-black);
-      background: var(--bg-surface);
-      border-radius: 2px;
-      text-transform: uppercase;
-    }
-
-    .panel-body {
-      padding: 16px;
-    }
-
-    /* =====================================================================
-       BOTONES TÁCTILES ESTILO FÍSICO
-       ===================================================================== */
-    .btn {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 10px 14px;
-      border: var(--border-thin);
-      border-radius: var(--radius);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      box-shadow: var(--shadow-hard-sm);
-      transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.12s ease;
       user-select: none;
     }
 
-    .btn:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 0px 0px 0px var(--ink-black);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .btn-black {
-      background: var(--ink-black);
-      color: var(--bg-surface);
-    }
-
-    .btn-black:hover:not(:disabled) {
-      background: #2e2e2e;
-    }
-
-    .btn-orange {
-      background: var(--te-orange);
-      color: #ffffff;
-    }
-
-    .btn-orange:hover:not(:disabled) {
-      background: var(--te-orange-dark);
-    }
-
-    .btn-gray {
-      background: var(--tech-gray-light);
-      color: var(--ink-black);
-    }
-
-    .btn-gray:hover:not(:disabled) {
-      background: #c7c2b9;
-    }
-
-    .btn-tech {
-      background: var(--tech-gray);
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: var(--bg-card);
-      color: var(--led-red);
-      border-color: var(--ink-black);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: #fde8e8;
-    }
-
-    .btn-sm {
-      padding: 7px 10px;
-      font-size: 11px;
-    }
-
-    /* =====================================================================
-       PANEL DE GRABACIÓN Y OSCILOSCOPIO
-       ===================================================================== */
-    .scope-frame {
-      background: #171a15;
-      border: var(--border-thick);
-      border-radius: var(--radius);
-      padding: 10px;
-      margin-bottom: 12px;
-      position: relative;
-    }
-
-    .scope-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      color: #9ea894;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
-    }
-
-    .clip-badge {
-      padding: 2px 6px;
-      border-radius: 2px;
-      font-weight: 700;
-      font-size: 10px;
-      border: 1px solid #3c4236;
-      background: #23281f;
-      color: #7d8773;
-      transition: all 0.08s ease;
-    }
-
-    .clip-badge.active {
-      background: var(--led-red);
-      color: #ffffff;
-      border-color: #ffffff;
-      box-shadow: 0 0 8px rgba(229, 37, 33, 0.9);
-    }
-
-    #waveformCanvas {
-      display: block;
-      width: 100%;
-      height: 150px;
-      background: #10130f;
-      border: 1px solid #2e3429;
-      border-radius: 2px;
-    }
-
-    .vu-wrap {
-      margin-top: 10px;
-    }
-
-    .vu-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: #9ea894;
-      margin-bottom: 4px;
-    }
-
-    .vu-track {
-      width: 100%;
-      height: 12px;
-      background: #0d0f0c;
-      border: 1px solid #343a2e;
-      border-radius: 2px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .vu-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #1fa34a 0%, #c6d635 72%, #ff5000 88%, #e52521 100%);
-      transition: width 0.04s linear;
-    }
-
-    .vu-peak-mark {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: #ffffff;
-      left: 0%;
-    }
-
-    .rec-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .metric-box {
-      background: var(--bg-lcd);
-      border: var(--border-thin);
-      border-radius: 3px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .metric-label {
-      font-size: 10px;
-      color: #464d3e;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .metric-value {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--bg-lcd-dark);
-      margin-top: 2px;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .controls-row .btn {
-      flex: 1 1 120px;
-    }
-
-    .options-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--bg-card);
-      border: var(--border-thin);
-      border-radius: var(--radius);
-      margin-bottom: 14px;
-      font-size: 11px;
-    }
-
-    .options-bar select {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border: var(--border-thin);
-      border-radius: 3px;
-      background: var(--bg-surface);
-      color: var(--ink-black);
-    }
-
-    /* =====================================================================
-       GUÍAS RÁPIDAS INDUSTRIALES
-       ===================================================================== */
-    .quick-guide {
-      background: #fff9f2;
-      border: var(--border-thin);
-      border-left: 5px solid var(--te-orange);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      font-size: 11px;
-    }
-
-    .quick-guide-title {
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-black);
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .quick-guide ol {
-      margin: 4px 0 0;
-      padding-left: 18px;
-    }
-
-    .quick-guide li {
-      margin-bottom: 2px;
-    }
-
-    .keycap {
-      display: inline-block;
-      padding: 1px 5px;
-      font-size: 10px;
-      font-weight: 700;
-      background: var(--ink-black);
-      color: #ffffff;
-      border-radius: 2px;
-      letter-spacing: 0.03em;
-    }
-
-    .keycap.orange {
-      background: var(--te-orange);
-    }
-
-    /* =====================================================================
-       PANEL DE REPRODUCCIÓN / TRANSFERENCIA (APP -> PO-33)
-       ===================================================================== */
-    .transfer-guide-box {
-      margin-bottom: 14px;
-    }
-
-    .toolbar-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .search-input {
-      flex: 1 1 200px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 9px 11px;
-      border: var(--border-thin);
-      border-radius: var(--radius);
-      background: #ffffff;
-      color: var(--ink-black);
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--te-orange);
-      box-shadow: 0 0 0 2px rgba(255, 80, 0, 0.2);
-    }
-
-    .stats-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--ink-muted);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px dashed #9b968c;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    /* Reproductor activo fijo dentro del panel derecho */
-    .active-player {
-      background: var(--ink-black);
-      color: var(--bg-surface);
-      border: var(--border-thick);
-      border-radius: var(--radius);
+    body {
+      margin: 0;
       padding: 12px;
-      margin-bottom: 14px;
-      display: none;
-    }
-
-    .active-player.visible {
-      display: block;
-    }
-
-    .player-head {
+      background: #141414;
+      color: var(--text-main);
+      font-family: var(--mono);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 11px;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
     }
 
-    .player-name {
-      font-weight: 700;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .player-vol-badge {
-      background: var(--te-orange);
-      color: #ffffff;
-      padding: 2px 6px;
-      border-radius: 2px;
-      font-size: 10px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .progress-bar-wrap {
+    .unit {
       width: 100%;
-      height: 12px;
-      background: #333333;
-      border: 1px solid #666666;
-      border-radius: 2px;
-      cursor: pointer;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--te-orange);
-    }
-
-    .player-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: #c9c9c9;
-    }
-
-    /* =====================================================================
-       LISTA DE PROYECTOS
-       ===================================================================== */
-    .project-list {
+      max-width: 430px;
+      background: var(--chassis-bg);
+      border: 2px solid var(--chassis-border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-height: 540px;
-      overflow-y: auto;
-      padding-right: 2px;
+      gap: 12px;
     }
 
-    .project-card {
-      background: var(--bg-card);
-      border: var(--border-thin);
-      border-radius: var(--radius);
-      padding: 12px;
-      box-shadow: var(--shadow-hard-sm);
-    }
-
-    .project-card.playing {
-      border-color: var(--te-orange);
-      box-shadow: 2px 2px 0px var(--te-orange);
-      background: #fffaf5;
-    }
-
-    .project-top {
+    /* Header */
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
+      border-bottom: 1.5px solid var(--chassis-border);
+      padding-bottom: 10px;
     }
 
-    .project-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0;
-      word-break: break-word;
-    }
-
-    .bpm-badge {
-      background: var(--ink-black);
-      color: var(--bg-surface);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 2px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .project-meta {
+    .brand-title {
+      font-family: var(--sans);
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+      line-height: 1;
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px 12px;
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
-    }
-
-    .project-notes {
-      font-size: 11px;
-      background: var(--bg-surface);
-      border: 1px dashed #a8a399;
-      padding: 5px 8px;
-      border-radius: 2px;
-      margin-bottom: 10px;
-      color: var(--ink-black);
-      word-break: break-word;
-    }
-
-    .project-actions {
-      display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      border: 1.5px dashed #8a867e;
-      border-radius: var(--radius);
-      color: var(--ink-muted);
-      font-size: 12px;
-    }
-
-    /* =====================================================================
-       MODAL DE GUARDADO / IMPORTACIÓN Y CONFIRMACIÓN
-       ===================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(26, 26, 26, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--bg-surface);
-      border: var(--border-thick);
-      border-radius: var(--radius);
-      box-shadow: 6px 6px 0px #000000;
-      overflow: hidden;
-    }
-
-    .modal-header {
-      background: var(--ink-black);
-      color: var(--bg-surface);
-      padding: 10px 14px;
-      font-size: 13px;
+    .badge-te {
+      background: var(--te-orange);
+      color: #FFF;
+      font-family: var(--mono);
+      font-size: 9px;
       font-weight: 700;
-      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-top: 4px;
       letter-spacing: 0.06em;
+    }
+
+    .specs-tag {
+      text-align: right;
+      font-size: 9px;
+      line-height: 1.35;
+      color: var(--sp-blue);
+      font-weight: 700;
+      border: 1px solid var(--sp-blue);
+      padding: 3px 6px;
+      border-radius: 2px;
+    }
+
+    /* LCD Screen (SP-1200 inspired) */
+    .lcd-bezel {
+      background: #222320;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1.5px solid #000;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .lcd-screen {
+      background: var(--lcd-bg);
+      color: var(--lcd-ink);
+      border-radius: 2px;
+      padding: 10px 12px;
+      box-shadow: inset 0 0 12px rgba(20, 30, 10, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lcd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .lcd-main {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .modal-body {
-      padding: 16px;
+    .lcd-sub {
+      font-size: 9px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.85;
+      border-top: 1px dashed rgba(27, 36, 22, 0.35);
+      padding-top: 4px;
     }
 
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
+    canvas#scope {
+      width: 100%;
+      height: 58px;
       display: block;
+      background: rgba(27, 36, 22, 0.08);
+      border: 1px solid rgba(27, 36, 22, 0.22);
+      border-radius: 2px;
+    }
+
+    /* Monitor & Warning Strip */
+    .monitor-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-key {
+      appearance: none;
+      background: #F4F2ED;
+      border: 1.5px solid var(--chassis-border);
+      border-radius: 4px;
+      padding: 12px 10px;
+      font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 4px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 0 var(--chassis-border);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease;
       letter-spacing: 0.04em;
     }
 
-    .form-group input,
-    .form-group textarea {
-      width: 100%;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 8px 10px;
-      border: var(--border-thin);
-      border-radius: var(--radius);
-      background: #ffffff;
-      color: var(--ink-black);
-      outline: none;
+    .btn-key:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--chassis-border);
     }
 
-    .form-group input:focus,
-    .form-group textarea:focus {
+    .btn-key:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--led-off);
+      border: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .led.green {
+      background: var(--led-green);
+      box-shadow: 0 0 8px var(--led-green);
+    }
+
+    .led.red {
+      background: var(--led-red);
+      box-shadow: 0 0 8px var(--led-red);
+    }
+
+    .led.orange {
+      background: var(--te-orange);
+      box-shadow: 0 0 8px var(--te-orange);
+    }
+
+    .btn-key.active-monitor {
+      background: #DCEAD8;
+    }
+
+    .btn-key.active-bypass {
+      background: #DCE5EE;
+      border-color: var(--sp-blue);
+      box-shadow: 0 3px 0 var(--sp-blue);
+    }
+
+    .btn-key.active-sp {
+      background: #FFE5D9;
       border-color: var(--te-orange);
+      box-shadow: 0 3px 0 var(--te-orange-dim);
     }
 
-    .form-row-2 {
+    /* Crunch Fader Section */
+    .fader-panel {
+      background: var(--chassis-dark);
+      border: 1.5px solid var(--chassis-border);
+      border-radius: 4px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fader-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .fader-val {
+      background: #1A1A1A;
+      color: var(--te-orange);
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #1E1E1E;
+      border-radius: 2px;
+      outline: none;
+      border: 1px solid #000;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 36px;
+      background: var(--te-orange);
+      border: 2px solid #1A1A1A;
+      border-radius: 3px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #000;
+      background-image: linear-gradient(90deg, transparent 46%, #FFF 46%, #FFF 54%, transparent 54%);
+    }
+
+    .fader-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Transport Section */
+    .transport {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.2fr 1fr;
       gap: 10px;
     }
 
-    .modal-footer {
+    .btn-rec {
+      background: var(--te-orange);
+      color: #FFF;
+      border: 1.5px solid #1A1A1A;
+      border-radius: 4px;
+      padding: 16px 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
       display: flex;
-      justify-content: flex-end;
+      align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 12px 16px;
-      background: var(--tech-gray-light);
-      border-top: var(--border-thin);
+      box-shadow: 0 4px 0 #1A1A1A;
     }
 
-    /* Toast de notificaciones */
-    .toast-bar {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(120%);
-      background: var(--ink-black);
-      color: #ffffff;
-      border: 2px solid var(--te-orange);
-      border-radius: var(--radius);
-      padding: 10px 16px;
+    .btn-rec:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1A1A1A;
+    }
+
+    .btn-rec.recording {
+      background: #D61E1E;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 1; }
+      to { opacity: 0.78; }
+    }
+
+    .btn-play {
+      background: #1A1A1A;
+      color: #FFF;
+      border: 1.5px solid #1A1A1A;
+      border-radius: 4px;
+      padding: 16px 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #444;
+    }
+
+    .btn-play:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #444;
+    }
+
+    .btn-play:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-export {
+      width: 100%;
+      background: var(--sp-blue);
+      color: #FFF;
+      border: 1.5px solid #1A1A1A;
+      border-radius: 4px;
+      padding: 13px;
+      font-family: var(--mono);
       font-size: 12px;
       font-weight: 700;
-      box-shadow: var(--shadow-hard);
-      z-index: 1200;
-      transition: transform 0.2s ease;
-      max-width: 92vw;
-      text-align: center;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #1A1A1A;
     }
 
-    .toast-bar.show {
-      transform: translateX(-50%) translateY(0);
+    .btn-export:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1A1A1A;
     }
 
-    .sr-only-input {
-      display: none;
+    .btn-export:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     .footer-note {
-      margin-top: 20px;
+      font-size: 9px;
+      color: var(--text-muted);
       text-align: center;
-      font-size: 11px;
-      color: var(--ink-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      line-height: 1.4;
+      border-top: 1px solid rgba(0, 0, 0, 0.15);
+      padding-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- CABECERA -->
-    <header class="top-bar">
-      <div class="brand-group">
-        <div class="po-badge">
-          PO-33
-          <span>K.O!</span>
-        </div>
+  <div class="unit">
+    <div class="header">
+      <div>
         <div class="brand-title">
-          <h1>PO-33 Backup Manager</h1>
-          <p>Data Transfer Console // Lossless PCM Vault</p>
+          SP-1200 <span class="badge-te">K.O.</span>
+        </div>
+        <div class="brand-sub">PO-33 BEAT TRANSFORMER // LINE MODE</div>
+      </div>
+      <div class="specs-tag">
+        12-BIT / 26.04 kHz<br />
+        SSM2044 LPF
+      </div>
+    </div>
+
+    <div class="lcd-bezel">
+      <div class="lcd-screen">
+        <div class="lcd-top">
+          <span id="lcdMode">MODE: SP-1200</span>
+          <span id="lcdLive">LIVE: OFF</span>
+        </div>
+        <div class="lcd-main">
+          <span id="lcdStatus">READY</span>
+          <span id="lcdTime">00:00.0</span>
+        </div>
+        <canvas id="scope" width="360" height="58"></canvas>
+        <div class="lcd-sub">
+          <span id="lcdHint">USA AURICULARES PARA MONITOR</span>
+          <span id="lcdRate">SR: 26040Hz</span>
         </div>
       </div>
+    </div>
 
-      <div class="sys-status-strip">
-        <div class="lcd-chip">
-          <span class="led-dot green" id="dbLed"></span>
-          <span id="dbStatusText">IDB: READY</span>
-        </div>
-        <div class="lcd-chip">
-          <span class="led-dot" id="audioLed"></span>
-          <span>SYS: 44.1KHZ 16-BIT PCM</span>
-        </div>
+    <div class="monitor-row">
+      <button id="btnMonitor" class="btn-key" type="button">
+        <span>MONITOR</span>
+        <span id="ledMonitor" class="led"></span>
+      </button>
+      <button id="btnToggleFx" class="btn-key active-sp" type="button">
+        <span id="fxLabel">SP-1200</span>
+        <span id="ledFx" class="led orange"></span>
+      </button>
+    </div>
+
+    <div class="fader-panel">
+      <div class="fader-header">
+        <span>CRUNCH / 12-BIT + SSM2044</span>
+        <span id="crunchVal" class="fader-val">65%</span>
       </div>
-    </header>
+      <input id="crunchSlider" type="range" min="0" max="100" value="65" />
+      <div class="fader-scale">
+        <span>WARM</span>
+        <span>CLASSIC 12-BIT</span>
+        <span>GRITTY</span>
+      </div>
+    </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="main-grid">
-      <!-- PANEL 1: GRABACIÓN (PO-33 -> APP) -->
-      <section class="panel" aria-label="Grabación de datos desde PO-33">
-        <div class="panel-header">
-          <div class="panel-title">
-            <span class="led-dot" id="recLed"></span>
-            REC / IN — PO-33 → APP
-          </div>
-          <span class="panel-tag">NO DSP / RAW PCM</span>
-        </div>
+    <div class="transport">
+      <button id="btnRec" class="btn-rec" type="button">
+        <span id="ledRec" class="led"></span>
+        <span id="recLabel">REC</span>
+      </button>
+      <button id="btnPlay" class="btn-play" type="button" disabled>PLAY LOOP</button>
+    </div>
 
-        <div class="panel-body">
-          <!-- Osciloscopio + Vúmetro -->
-          <div class="scope-frame">
-            <div class="scope-topbar">
-              <span>OSCILOSCOPIO // ENTRADA LÍNEA / MIC</span>
-              <span class="clip-badge" id="clipBadge">CLIPPING</span>
-            </div>
-            <canvas id="waveformCanvas"></canvas>
-
-            <div class="vu-wrap">
-              <div class="vu-labels">
-                <span>-∞</span>
-                <span>-24dB</span>
-                <span>-12dB</span>
-                <span>-6dB</span>
-                <span>0dBFS</span>
-              </div>
-              <div class="vu-track">
-                <div class="vu-fill" id="vuFill"></div>
-                <div class="vu-peak-mark" id="vuPeakMark"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Métricas LCD -->
-          <div class="rec-metrics">
-            <div class="metric-box">
-              <div class="metric-label">TIEMPO</div>
-              <div class="metric-value" id="recTimer">00:00.0</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">PICO MAX</div>
-              <div class="metric-value" id="peakReadout">-∞ dB</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">EST. WAV</div>
-              <div class="metric-value" id="estSizeReadout">0.0 MB</div>
-            </div>
-          </div>
-
-          <!-- Selector de canales -->
-          <div class="options-bar">
-            <label for="channelMode"><strong>CANALES WAV:</strong></label>
-            <select id="channelMode">
-              <option value="2" selected>ESTÉREO (2CH — RECOM. PO-33)</option>
-              <option value="1">MONO (1CH)</option>
-            </select>
-            <span style="color: var(--ink-muted); font-size: 10px;">ECHO/NOISE/AGC: OFF</span>
-          </div>
-
-          <!-- Controles físicos -->
-          <div class="controls-row">
-            <button type="button" class="btn btn-gray" id="btnMonitor">
-              ◉ MONITOR IN
-            </button>
-            <button type="button" class="btn btn-orange" id="btnRecord">
-              ● REC BACKUP
-            </button>
-            <button type="button" class="btn btn-black" id="btnStopRec" disabled>
-              ■ STOP &amp; SAVE
-            </button>
-          </div>
-
-          <!-- Guía rápida para enviar desde el PO-33 -->
-          <div class="quick-guide">
-            <div class="quick-guide-title">
-              <span>⚡</span> GUÍA RÁPIDA: ENVIAR DATOS (PO-33 → APP)
-            </div>
-            <ol>
-              <li>Conecta la salida <strong>OUT</strong> del PO-33 a tu entrada de línea o micrófono (ajuste de nivel limpio sin llegar a <strong>CLIPPING</strong>).</li>
-              <li>Pulsa <strong>REC BACKUP</strong> aquí en la app.</li>
-              <li>En el PO-33 pulsa <span class="keycap">WRITE</span> + <span class="keycap">SOUND</span> + <span class="keycap orange">PLAY</span> (<strong>SND</strong>).</li>
-              <li>Cuando el PO-33 termine, pulsa <strong>STOP &amp; SAVE</strong> para guardar el WAV PCM 16-bit.</li>
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      <!-- PANEL 2: PROYECTOS Y TRANSFERENCIA (APP -> PO-33) -->
-      <section class="panel" aria-label="Proyectos guardados y transferencia al PO-33">
-        <div class="panel-header">
-          <div class="panel-title">
-            <span class="led-dot" id="playLed"></span>
-            SND / OUT — APP → PO-33
-          </div>
-          <span class="panel-tag">INDEXEDDB LOCAL</span>
-        </div>
-
-        <div class="panel-body">
-          <!-- Guía rápida fija para recibir en el PO-33 -->
-          <div class="quick-guide transfer-guide-box">
-            <div class="quick-guide-title">
-              <span>⇄</span> GUÍA RÁPIDA: RESTAURAR BACKUP (APP → PO-33)
-            </div>
-            <ol>
-              <li>Conecta la salida de auriculares al <strong>IN</strong> del PO-33 y sube el volumen al <strong>100%</strong>.</li>
-              <li>Pulsa <span class="keycap">WRITE</span> + <span class="keycap">SOUND</span> + <span class="keycap orange">RECORD</span> (<strong>RCV</strong>) en el PO-33.</li>
-              <li>Pulsa <strong>Play / Transferir</strong> en el proyecto deseado.</li>
-            </ol>
-          </div>
-
-          <!-- Reproductor activo con volumen al 100% -->
-          <div class="active-player" id="activePlayer">
-            <div class="player-head">
-              <span class="player-name" id="playerTitle">Ningún archivo cargado</span>
-              <span class="player-vol-badge">VOL: 100%</span>
-            </div>
-            <div class="progress-bar-wrap" id="progressBarWrap" title="Haz clic para buscar posición">
-              <div class="progress-bar-fill" id="progressBarFill"></div>
-            </div>
-            <div class="player-foot">
-              <span id="playerTime">00:00 / 00:00</span>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-gray btn-sm" id="btnPlayerPause">❚❚ PAUSA</button>
-                <button type="button" class="btn btn-orange btn-sm" id="btnPlayerStop">■ STOP</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Buscador + Importar WAV -->
-          <div class="toolbar-row">
-            <input
-              type="text"
-              class="search-input"
-              id="searchInput"
-              placeholder="BUSCAR POR NOMBRE, BPM O NOTAS..."
-              aria-label="Buscar proyectos"
-            />
-            <button type="button" class="btn btn-black btn-sm" id="btnImportWav">
-              ↑ IMPORTAR .WAV
-            </button>
-            <input
-              type="file"
-              id="importFileInput"
-              class="sr-only-input"
-              accept=".wav,audio/wav"
-            />
-          </div>
-
-          <!-- Contador y espacio ocupado -->
-          <div class="stats-bar">
-            <span id="projectCountText">0 PROYECTOS</span>
-            <span id="storageSizeText">ESPACIO: 0.0 MB</span>
-          </div>
-
-          <!-- Lista de proyectos -->
-          <div class="project-list" id="projectList">
-            <div class="empty-state">
-              NO HAY BACKUPS GUARDADOS.<br />
-              GRABA DESDE TU PO-33 O IMPORTA UN ARCHIVO .WAV
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+    <button id="btnExport" class="btn-export" type="button" disabled>
+      EXPORTAR .WAV (SP-1200)
+    </button>
 
     <div class="footer-note">
-      PO-33 BACKUP MANAGER // UNCOMPRESSED 16-BIT 44.1KHZ WAV PCM // OFFLINE INDEXEDDB STORAGE
+      Entrada optimizada para PO-33 (sin cancelación de eco ni AGC).<br />
+      Alterna entre <b>ORIGINAL</b> y <b>SP-1200</b> al vuelo mientras suena o monitorizas.
     </div>
   </div>
-
-  <!-- MODAL: GUARDAR GRABACIÓN O IMPORTACIÓN -->
-  <div class="modal-backdrop" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span id="saveModalTitle">GUARDAR BACKUP WAV PCM</span>
-        <span id="saveModalMeta" style="font-size:10px; color:#ff5000;">44.1KHZ 16-BIT</span>
-      </div>
-      <form id="saveForm">
-        <div class="modal-body">
-          <div class="form-group">
-            <label for="projName">Nombre del proyecto *</label>
-            <input type="text" id="projName" required placeholder="Ej. Kit BoomBap Vol.1" maxlength="80" />
-          </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label for="projBpm">BPM</label>
-              <input type="number" id="projBpm" min="40" max="240" placeholder="90" />
-            </div>
-            <div class="form-group">
-              <label for="projDate">Fecha</label>
-              <input type="date" id="projDate" required />
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="projNotes">Etiquetas / Notas</label>
-            <textarea id="projNotes" rows="3" placeholder="Ej. Beat Lo-Fi 90bpm, bajos en banco 2, vocal chop en 9..."></textarea>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-gray btn-sm" id="btnCancelSave">DESCARTAR</button>
-          <button type="submit" class="btn btn-orange btn-sm">GUARDAR EN INDEXEDDB</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: CONFIRMACIÓN DE ELIMINACIÓN -->
-  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span id="confirmModalTitle">CONFIRMAR ELIMINACIÓN</span>
-      </div>
-      <div class="modal-body">
-        <p id="confirmMessage" style="margin:0; font-size:13px;">
-          ¿Seguro que deseas eliminar este backup permanentemente?
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-gray btn-sm" id="btnCancelDelete">CANCELAR</button>
-        <button type="button" class="btn btn-danger btn-sm" id="btnConfirmDelete">ELIMINAR</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
 
   <script>
-    /* =====================================================================
-       PO-33 BACKUP MANAGER — LÓGICA COMPLETA EN UN SOLO ARCHIVO
-       1. IndexedDB ("PO33BackupManagerDB", store "backups")
-       2. Grabación PCM Float32 -> WAV 16-bit 44.1 kHz (sin compresión)
-       3. Osciloscopio + Vúmetro en tiempo real con alerta de CLIPPING
-       4. Reproducción con volumen al 100% + Descarga + Importación WAV
-       ===================================================================== */
-    (() => {
-      'use strict';
+    const TARGET_SR = 26040;
+    let audioCtx = null;
+    let mediaStream = null;
+    let sourceNode = null;
+    let processorNode = null;
+    let analyserNode = null;
+    let lpfNode = null;
+    let shaperNode = null;
+    let dryGain = null;
+    let wetGain = null;
+    let masterGain = null;
 
-      // Constantes de base de datos y audio
-      const DB_NAME = 'PO33BackupManagerDB';
-      const DB_VERSION = 1;
-      const STORE_NAME = 'backups';
-      const TARGET_SAMPLE_RATE = 44100;
-      const CLIP_THRESHOLD = 0.98;
+    let isMonitoring = false;
+    let isRecording = false;
+    let isPlaying = false;
+    let fxEnabled = true;
 
-      // Estado global
-      let db = null;
-      let projects = [];
-      let audioCtx = null;
-      let mediaStream = null;
-      let sourceNode = null;
-      let analyserNode = null;
-      let scriptNode = null;
-      let rafId = null;
+    let recordedLeft = [];
+    let recordedRight = [];
+    let recordedLength = 0;
+    let recordedBuffer = null;
+    let playSource = null;
 
-      let isMonitoring = false;
-      let isRecording = false;
-      let recStartTime = 0;
-      let recChannels = 2;
-      let recordedBuffers = [[], []]; // [canalL[], canalR[]]
-      let recordedFrames = 0;
-      let currentPeakHold = 0;
-      let maxSessionPeak = 0;
-      let clipHoldUntil = 0;
+    let recStartTime = 0;
+    let holdCounter = 0;
+    let heldL = 0;
+    let heldR = 0;
 
-      // Estado del modal de guardado / importación
-      let pendingSavePayload = null;
-      let pendingDeleteId = null;
+    // UI Elements
+    const btnMonitor = document.getElementById('btnMonitor');
+    const ledMonitor = document.getElementById('ledMonitor');
+    const btnToggleFx = document.getElementById('btnToggleFx');
+    const fxLabel = document.getElementById('fxLabel');
+    const ledFx = document.getElementById('ledFx');
+    const crunchSlider = document.getElementById('crunchSlider');
+    const crunchVal = document.getElementById('crunchVal');
+    const btnRec = document.getElementById('btnRec');
+    const ledRec = document.getElementById('ledRec');
+    const recLabel = document.getElementById('recLabel');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnExport = document.getElementById('btnExport');
 
-      // Estado del reproductor (Audio element + Gain fijo 100%)
-      const audioEl = new Audio();
-      audioEl.preload = 'auto';
-      audioEl.volume = 1.0; // Volumen máximo para transferencia fiable al PO-33
-      let activeProjectId = null;
-      let activeObjectUrl = null;
+    const lcdMode = document.getElementById('lcdMode');
+    const lcdLive = document.getElementById('lcdLive');
+    const lcdStatus = document.getElementById('lcdStatus');
+    const lcdTime = document.getElementById('lcdTime');
+    const lcdHint = document.getElementById('lcdHint');
+    const canvas = document.getElementById('scope');
+    const ctx = canvas.getContext('2d');
 
-      // Referencias DOM
-      const dbLed = document.getElementById('dbLed');
-      const dbStatusText = document.getElementById('dbStatusText');
-      const audioLed = document.getElementById('audioLed');
-      const recLed = document.getElementById('recLed');
-      const playLed = document.getElementById('playLed');
-
-      const canvas = document.getElementById('waveformCanvas');
-      const ctx2d = canvas.getContext('2d');
-      const clipBadge = document.getElementById('clipBadge');
-      const vuFill = document.getElementById('vuFill');
-      const vuPeakMark = document.getElementById('vuPeakMark');
-
-      const recTimer = document.getElementById('recTimer');
-      const peakReadout = document.getElementById('peakReadout');
-      const estSizeReadout = document.getElementById('estSizeReadout');
-      const channelMode = document.getElementById('channelMode');
-
-      const btnMonitor = document.getElementById('btnMonitor');
-      const btnRecord = document.getElementById('btnRecord');
-      const btnStopRec = document.getElementById('btnStopRec');
-
-      const activePlayer = document.getElementById('activePlayer');
-      const playerTitle = document.getElementById('playerTitle');
-      const progressBarWrap = document.getElementById('progressBarWrap');
-      const progressBarFill = document.getElementById('progressBarFill');
-      const playerTime = document.getElementById('playerTime');
-      const btnPlayerPause = document.getElementById('btnPlayerPause');
-      const btnPlayerStop = document.getElementById('btnPlayerStop');
-
-      const searchInput = document.getElementById('searchInput');
-      const btnImportWav = document.getElementById('btnImportWav');
-      const importFileInput = document.getElementById('importFileInput');
-      const projectCountText = document.getElementById('projectCountText');
-      const storageSizeText = document.getElementById('storageSizeText');
-      const projectList = document.getElementById('projectList');
-
-      const saveModal = document.getElementById('saveModal');
-      const saveModalTitle = document.getElementById('saveModalTitle');
-      const saveModalMeta = document.getElementById('saveModalMeta');
-      const saveForm = document.getElementById('saveForm');
-      const projName = document.getElementById('projName');
-      const projBpm = document.getElementById('projBpm');
-      const projDate = document.getElementById('projDate');
-      const projNotes = document.getElementById('projNotes');
-      const btnCancelSave = document.getElementById('btnCancelSave');
-
-      const confirmModal = document.getElementById('confirmModal');
-      const confirmMessage = document.getElementById('confirmMessage');
-      const btnCancelDelete = document.getElementById('btnCancelDelete');
-      const btnConfirmDelete = document.getElementById('btnConfirmDelete');
-
-      const toastBar = document.getElementById('toastBar');
-      let toastTimer = null;
-
-      /* ===================================================================
-         UTILIDADES
-         =================================================================== */
-      function showToast(msg) {
-        toastBar.textContent = msg;
-        toastBar.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastBar.classList.remove('show'), 3000);
+    function makeSaturationCurve(amount) {
+      const k = 1 + amount * 18;
+      const samples = 1024;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
       }
+      return curve;
+    }
 
-      function formatBytes(bytes) {
-        if (!bytes || bytes <= 0) return '0.0 MB';
-        const mb = bytes / (1024 * 1024);
-        if (mb >= 0.1) return mb.toFixed(2) + ' MB';
-        return (bytes / 1024).toFixed(0) + ' KB';
+    function getCrunchParams() {
+      const c = parseInt(crunchSlider.value, 10) / 100; // 0..1
+      const bits = Math.round(14 - c * 6); // 14 down to 8 (around 10-12 at 65%)
+      const sr = Math.round(32000 - c * 14000); // ~22.9kHz to 26kHz sweet spot
+      const cutoff = Math.round(12500 - c * 5200); // SSM2044 low-pass rolloff
+      return { c, bits, sr, cutoff };
+    }
+
+    function updateFxRouting() {
+      if (!dryGain || !wetGain) return;
+      const now = audioCtx.currentTime;
+      if (fxEnabled) {
+        dryGain.gain.setTargetAtTime(0, now, 0.015);
+        wetGain.gain.setTargetAtTime(1, now, 0.015);
+      } else {
+        dryGain.gain.setTargetAtTime(1, now, 0.015);
+        wetGain.gain.setTargetAtTime(0, now, 0.015);
       }
+    }
 
-      function formatDuration(sec) {
-        if (!isFinite(sec) || sec < 0) return '00:00';
-        const total = Math.floor(sec);
-        const m = Math.floor(total / 60);
-        const s = total % 60;
-        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function updateFilterAndDrive() {
+      const { c, cutoff } = getCrunchParams();
+      crunchVal.textContent = `${crunchSlider.value}%`;
+      if (lpfNode && audioCtx) {
+        lpfNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.02);
+        lpfNode.Q.setTargetAtTime(0.9 + c * 1.4, audioCtx.currentTime, 0.02);
       }
-
-      function formatTimerDeci(sec) {
-        const m = Math.floor(sec / 60);
-        const s = Math.floor(sec % 60);
-        const d = Math.floor((sec % 1) * 10);
-        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${d}`;
+      if (shaperNode) {
+        shaperNode.curve = makeSaturationCurve(c);
       }
+    }
 
-      function ampToDb(amp) {
-        if (amp <= 0.00001) return '-∞ dB';
-        const dbVal = 20 * Math.log10(amp);
-        return `${dbVal.toFixed(1)} dB`;
+    async function ensureAudioGraph() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-
-      function sanitizeFilename(name) {
-        return (name || 'po33_backup')
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^a-z0-9-_]+/g, '_')
-          .replace(/^_+|_+$/g, '')
-          .slice(0, 60) || 'po33_backup';
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
       }
+      if (!masterGain) {
+        dryGain = audioCtx.createGain();
+        wetGain = audioCtx.createGain();
+        masterGain = audioCtx.createGain();
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 512;
 
-      function todayIso() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
+        lpfNode = audioCtx.createBiquadFilter();
+        lpfNode.type = 'lowpass';
+        shaperNode = audioCtx.createWaveShaper();
 
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
+        // Real-time SP-1200 bitcrusher + zero-order-hold sample rate reducer
+        processorNode = audioCtx.createScriptProcessor(1024, 2, 2);
+        processorNode.onaudioprocess = (e) => {
+          const inL = e.inputBuffer.getChannelData(0);
+          const inR = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : inL;
+          const outL = e.outputBuffer.getChannelData(0);
+          const outR = e.outputBuffer.getChannelData(1);
 
-      /* ===================================================================
-         INDEXEDDB: INICIALIZACIÓN Y CRUD
-         =================================================================== */
-      function openDatabase() {
-        return new Promise((resolve, reject) => {
-          const req = indexedDB.open(DB_NAME, DB_VERSION);
-          req.onupgradeneeded = (ev) => {
-            const database = ev.target.result;
-            if (!database.objectStoreNames.contains(STORE_NAME)) {
-              const store = database.createObjectStore(STORE_NAME, { keyPath: 'id' });
-              store.createIndex('createdAt', 'createdAt', { unique: false });
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      function dbGetAll() {
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.getAll();
-          req.onsuccess = () => {
-            const list = req.result || [];
-            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            resolve(list);
-          };
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      function dbPut(record) {
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.put(record);
-          req.onsuccess = () => resolve();
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      function dbDelete(id) {
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.delete(id);
-          req.onsuccess = () => resolve();
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function initDB() {
-        try {
-          db = await openDatabase();
-          dbLed.className = 'led-dot green';
-          dbStatusText.textContent = 'IDB: ONLINE';
-          projects = await dbGetAll();
-          renderProjects();
-        } catch (err) {
-          console.error('Error abriendo IndexedDB:', err);
-          dbLed.className = 'led-dot red';
-          dbStatusText.textContent = 'IDB: ERROR';
-          showToast('Error al inicializar almacenamiento local IndexedDB');
-        }
-      }
-
-      /* ===================================================================
-         CODIFICADOR WAV PCM SIN COMPRESIÓN (16-BIT, 44.1 KHZ)
-         =================================================================== */
-      function mergeFloat32Chunks(chunks, totalLength) {
-        const result = new Float32Array(totalLength);
-        let offset = 0;
-        for (let i = 0; i < chunks.length; i++) {
-          result.set(chunks[i], offset);
-          offset += chunks[i].length;
-        }
-        return result;
-      }
-
-      function resampleLinear(input, srcRate, dstRate) {
-        if (srcRate === dstRate || input.length === 0) return input;
-        const ratio = srcRate / dstRate;
-        const outLen = Math.round(input.length / ratio);
-        const output = new Float32Array(outLen);
-        for (let i = 0; i < outLen; i++) {
-          const pos = i * ratio;
-          const idx = Math.floor(pos);
-          const frac = pos - idx;
-          const s0 = input[idx] || 0;
-          const s1 = input[idx + 1] !== undefined ? input[idx + 1] : s0;
-          output[i] = s0 + (s1 - s0) * frac;
-        }
-        return output;
-      }
-
-      function encodeWavPcm16(channelsData, sampleRate) {
-        const numChannels = channelsData.length;
-        const numSamples = channelsData[0].length;
-        const bytesPerSample = 2; // 16-bit
-        const blockAlign = numChannels * bytesPerSample;
-        const dataByteLength = numSamples * blockAlign;
-        const buffer = new ArrayBuffer(44 + dataByteLength);
-        const view = new DataView(buffer);
-
-        const writeStr = (offset, str) => {
-          for (let i = 0; i < str.length; i++) {
-            view.setUint8(offset + i, str.charCodeAt(i));
-          }
-        };
-
-        // RIFF Header
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + dataByteLength, true);
-        writeStr(8, 'WAVE');
-
-        // fmt subchunk
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true); // PCM
-        view.setUint16(20, 1, true);  // AudioFormat = 1 (PCM)
-        view.setUint16(22, numChannels, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * blockAlign, true);
-        view.setUint16(32, blockAlign, true);
-        view.setUint16(34, 16, true); // BitsPerSample
-
-        // data subchunk
-        writeStr(36, 'data');
-        view.setUint32(40, dataByteLength, true);
-
-        let offset = 44;
-        for (let i = 0; i < numSamples; i++) {
-          for (let ch = 0; ch < numChannels; ch++) {
-            let sample = channelsData[ch][i];
-            if (sample > 1) sample = 1;
-            else if (sample < -1) sample = -1;
-            const int16 = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
-            view.setInt16(offset, int16, true);
-            offset += 2;
-          }
-        }
-
-        return new Blob([buffer], { type: 'audio/wav' });
-      }
-
-      /* ===================================================================
-         OSCILOSCOPIO Y VÚMETRO EN TIEMPO REAL
-         =================================================================== */
-      function resizeCanvas() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
-        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function drawIdleScope() {
-        const w = canvas.getBoundingClientRect().width;
-        const h = canvas.getBoundingClientRect().height;
-        ctx2d.fillStyle = '#10130f';
-        ctx2d.fillRect(0, 0, w, h);
-
-        // Rejilla
-        ctx2d.strokeStyle = '#20261d';
-        ctx2d.lineWidth = 1;
-        for (let y = 1; y < 4; y++) {
-          const py = (h / 4) * y;
-          ctx2d.beginPath();
-          ctx2d.moveTo(0, py);
-          ctx2d.lineTo(w, py);
-          ctx2d.stroke();
-        }
-        ctx2d.strokeStyle = '#3d4736';
-        ctx2d.beginPath();
-        ctx2d.moveTo(0, h / 2);
-        ctx2d.lineTo(w, h / 2);
-        ctx2d.stroke();
-      }
-
-      function startVisualizer() {
-        if (!analyserNode) return;
-        const bufferLength = analyserNode.fftSize;
-        const dataArray = new Float32Array(bufferLength);
-
-        const draw = () => {
-          if (!isMonitoring && !isRecording) {
-            drawIdleScope();
-            vuFill.style.width = '0%';
-            vuPeakMark.style.left = '0%';
-            return;
-          }
-
-          rafId = requestAnimationFrame(draw);
-          analyserNode.getFloatTimeDomainData(dataArray);
-
-          const w = canvas.getBoundingClientRect().width;
-          const h = canvas.getBoundingClientRect().height;
-
-          ctx2d.fillStyle = '#10130f';
-          ctx2d.fillRect(0, 0, w, h);
-
-          // Líneas de referencia
-          ctx2d.strokeStyle = '#20261d';
-          ctx2d.lineWidth = 1;
-          for (let y = 1; y < 4; y++) {
-            const py = (h / 4) * y;
-            ctx2d.beginPath();
-            ctx2d.moveTo(0, py);
-            ctx2d.lineTo(w, py);
-            ctx2d.stroke();
-          }
-
-          // Dibujar forma de onda y calcular pico
-          let peak = 0;
-          ctx2d.lineWidth = 2;
-          ctx2d.strokeStyle = isRecording ? '#ff5000' : '#a7e86f';
-          ctx2d.beginPath();
-
-          const sliceWidth = w / bufferLength;
-          let x = 0;
-          for (let i = 0; i < bufferLength; i++) {
-            const v = dataArray[i];
-            const absV = Math.abs(v);
-            if (absV > peak) peak = absV;
-            const y = h / 2 - v * (h * 0.46);
-            if (i === 0) ctx2d.moveTo(x, y);
-            else ctx2d.lineTo(x, y);
-            x += sliceWidth;
-          }
-          ctx2d.stroke();
-
-          // Indicador de clipping (>= 0.98)
-          const now = performance.now();
-          if (peak >= CLIP_THRESHOLD) {
-            clipHoldUntil = now + 900;
-          }
-          if (now < clipHoldUntil) {
-            clipBadge.classList.add('active');
-          } else {
-            clipBadge.classList.remove('active');
-          }
-
-          // Vúmetro y peak hold
-          if (peak > currentPeakHold) currentPeakHold = peak;
-          else currentPeakHold *= 0.975;
-
-          if (isRecording && peak > maxSessionPeak) {
-            maxSessionPeak = peak;
-          }
-
-          const vuPct = Math.min(100, Math.round(peak * 100));
-          const holdPct = Math.min(100, Math.round(currentPeakHold * 100));
-          vuFill.style.width = vuPct + '%';
-          vuPeakMark.style.left = holdPct + '%';
-
-          peakReadout.textContent = ampToDb(isRecording ? maxSessionPeak : peak);
-
-          // Actualizar cronómetro y tamaño estimado durante grabación
+          // Record clean incoming signal when recording
           if (isRecording) {
-            const elapsed = (performance.now() - recStartTime) / 1000;
-            recTimer.textContent = formatTimerDeci(elapsed);
-            const estBytes = elapsed * TARGET_SAMPLE_RATE * recChannels * 2 + 44;
-            estSizeReadout.textContent = formatBytes(estBytes);
+            recordedLeft.push(new Float32Array(inL));
+            recordedRight.push(new Float32Array(inR));
+            recordedLength += inL.length;
+          }
+
+          const { bits, sr } = getCrunchParams();
+          const step = Math.pow(0.5, bits - 1);
+          const holdSamples = Math.max(1, audioCtx.sampleRate / sr);
+
+          for (let i = 0; i < inL.length; i++) {
+            holdCounter += 1;
+            if (holdCounter >= holdSamples) {
+              holdCounter -= holdSamples;
+              heldL = Math.round(inL[i] / step) * step;
+              heldR = Math.round(inR[i] / step) * step;
+            }
+            outL[i] = heldL;
+            outR[i] = heldR;
           }
         };
 
-        cancelAnimationFrame(rafId);
-        draw();
+        // Wet chain: processor -> shaper -> SSM2044 LPF -> wetGain -> master
+        processorNode.connect(shaperNode);
+        shaperNode.connect(lpfNode);
+        lpfNode.connect(wetGain);
+        wetGain.connect(masterGain);
+
+        // Dry chain
+        dryGain.connect(masterGain);
+
+        masterGain.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+
+        updateFilterAndDrive();
+        updateFxRouting();
+        drawScope();
       }
+    }
 
-      /* ===================================================================
-         GESTIÓN DE ENTRADA DE AUDIO (SIN DSP PARA SEÑAL PO-33)
-         =================================================================== */
-      async function ensureAudioInput() {
-        if (mediaStream && audioCtx) {
-          if (audioCtx.state === 'suspended') {
-            await audioCtx.resume();
-          }
-          return;
-        }
-
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Tu navegador no soporta getUserMedia');
-        }
-
-        // Desactivar explícitamente DSP que destruye la señal tipo módem del PO-33
-        const constraints = {
+    async function ensureMicInput() {
+      await ensureAudioGraph();
+      if (!mediaStream) {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
             noiseSuppression: false,
             autoGainControl: false,
-            sampleRate: TARGET_SAMPLE_RATE
+            channelCount: 2
           }
-        };
-
-        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        try {
-          audioCtx = new AudioContextClass({ sampleRate: TARGET_SAMPLE_RATE });
-        } catch (e) {
-          audioCtx = new AudioContextClass();
-        }
-
+        });
         sourceNode = audioCtx.createMediaStreamSource(mediaStream);
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 1024;
-        analyserNode.smoothingTimeConstant = 0.0;
+      }
+    }
 
-        // Nodo ScriptProcessor para capturar muestras crudas Float32 sin pérdida
-        const bufferSize = 4096;
-        const inputCh = Math.max(1, Math.min(2, Number(channelMode.value) || 2));
-        scriptNode = audioCtx.createScriptProcessor(bufferSize, inputCh, inputCh);
+    function connectInputToMonitor(enable) {
+      if (!sourceNode || !processorNode || !dryGain) return;
+      try { sourceNode.disconnect(processorNode); } catch (_) {}
+      try { sourceNode.disconnect(dryGain); } catch (_) {}
+      if (enable) {
+        sourceNode.connect(processorNode);
+        sourceNode.connect(dryGain);
+      }
+    }
 
-        scriptNode.onaudioprocess = (ev) => {
-          if (!isRecording) return;
-          const inBuf = ev.inputBuffer;
-          const left = inBuf.getChannelData(0);
-          recordedBuffers[0].push(new Float32Array(left));
-          if (recChannels === 2) {
-            const right = inBuf.numberOfChannels > 1 ? inBuf.getChannelData(1) : left;
-            recordedBuffers[1].push(new Float32Array(right));
-          }
-          recordedFrames += left.length;
-        };
-
-        // Conectar grafo (sin salida audible al altavoz para evitar feedback)
-        const silentGain = audioCtx.createGain();
-        silentGain.gain.value = 0.0;
-        sourceNode.connect(analyserNode);
-        analyserNode.connect(scriptNode);
-        scriptNode.connect(silentGain);
-        silentGain.connect(audioCtx.destination);
-
-        audioLed.className = 'led-dot green';
+    // Monitor toggle
+    btnMonitor.addEventListener('click', async () => {
+      try {
+        await ensureMicInput();
+      } catch (err) {
+        lcdStatus.textContent = 'MIC ERR';
+        return;
       }
 
-      function releaseAudioInput() {
-        cancelAnimationFrame(rafId);
-        if (scriptNode) {
-          try { scriptNode.disconnect(); } catch (e) {}
-          scriptNode = null;
+      isMonitoring = !isMonitoring;
+      if (isMonitoring) {
+        stopPlayback();
+        connectInputToMonitor(true);
+        btnMonitor.classList.add('active-monitor');
+        ledMonitor.className = 'led green';
+        lcdLive.textContent = 'LIVE: ON';
+        lcdHint.textContent = 'LIVE THRU // USA AURICULARES';
+        if (!isRecording) lcdStatus.textContent = 'MONITORING';
+      } else {
+        if (!isRecording) connectInputToMonitor(false);
+        btnMonitor.classList.remove('active-monitor');
+        ledMonitor.className = 'led';
+        lcdLive.textContent = 'LIVE: OFF';
+        lcdHint.textContent = 'USA AURICULARES PARA MONITOR';
+        if (!isRecording) lcdStatus.textContent = recordedBuffer ? 'LOOP READY' : 'READY';
+      }
+    });
+
+    // FX Toggle (ORIGINAL vs SP-1200)
+    btnToggleFx.addEventListener('click', () => {
+      fxEnabled = !fxEnabled;
+      updateFxRouting();
+      if (fxEnabled) {
+        fxLabel.textContent = 'SP-1200';
+        lcdMode.textContent = 'MODE: SP-1200';
+        ledFx.className = 'led orange';
+        btnToggleFx.classList.add('active-sp');
+        btnToggleFx.classList.remove('active-bypass');
+      } else {
+        fxLabel.textContent = 'ORIGINAL';
+        lcdMode.textContent = 'MODE: BYPASS';
+        ledFx.className = 'led';
+        btnToggleFx.classList.remove('active-sp');
+        btnToggleFx.classList.add('active-bypass');
+      }
+    });
+
+    crunchSlider.addEventListener('input', updateFilterAndDrive);
+
+    // Record button
+    btnRec.addEventListener('click', async () => {
+      if (!isRecording) {
+        try {
+          await ensureMicInput();
+        } catch (err) {
+          lcdStatus.textContent = 'MIC ERR';
+          return;
         }
-        if (analyserNode) {
-          try { analyserNode.disconnect(); } catch (e) {}
-          analyserNode = null;
+        stopPlayback();
+        recordedLeft = [];
+        recordedRight = [];
+        recordedLength = 0;
+        isRecording = true;
+        recStartTime = performance.now();
+
+        // Keep input feeding the processor to capture clean signal
+        connectInputToMonitor(true);
+        // If monitor is off, mute master output during recording to prevent feedback
+        masterGain.gain.setTargetAtTime(isMonitoring ? 1 : 0, audioCtx.currentTime, 0.01);
+
+        btnRec.classList.add('recording');
+        ledRec.className = 'led red';
+        recLabel.textContent = 'STOP';
+        lcdStatus.textContent = 'RECORDING';
+        btnPlay.disabled = true;
+        btnExport.disabled = true;
+      } else {
+        isRecording = false;
+        btnRec.classList.remove('recording');
+        ledRec.className = 'led';
+        recLabel.textContent = 'REC';
+
+        // Restore output volume and disconnect mic if not monitoring
+        masterGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.01);
+        if (!isMonitoring) connectInputToMonitor(false);
+
+        if (recordedLength > 0) {
+          recordedBuffer = audioCtx.createBuffer(2, recordedLength, audioCtx.sampleRate);
+          const chL = recordedBuffer.getChannelData(0);
+          const chR = recordedBuffer.getChannelData(1);
+          let offset = 0;
+          for (let i = 0; i < recordedLeft.length; i++) {
+            chL.set(recordedLeft[i], offset);
+            chR.set(recordedRight[i], offset);
+            offset += recordedLeft[i].length;
+          }
+          btnPlay.disabled = false;
+          btnExport.disabled = false;
+          lcdStatus.textContent = 'LOOP READY';
+          lcdTime.textContent = formatTime(recordedBuffer.duration);
+        } else {
+          lcdStatus.textContent = 'EMPTY';
         }
-        if (sourceNode) {
-          try { sourceNode.disconnect(); } catch (e) {}
-          sourceNode = null;
-        }
-        if (mediaStream) {
-          mediaStream.getTracks().forEach((t) => t.stop());
-          mediaStream = null;
-        }
-        if (audioCtx) {
-          try { audioCtx.close(); } catch (e) {}
-          audioCtx = null;
-        }
+      }
+    });
+
+    function stopPlayback() {
+      if (playSource) {
+        try { playSource.stop(); } catch (_) {}
+        try { playSource.disconnect(); } catch (_) {}
+        playSource = null;
+      }
+      isPlaying = false;
+      btnPlay.textContent = 'PLAY LOOP';
+    }
+
+    // Play Loop button
+    btnPlay.addEventListener('click', async () => {
+      if (!recordedBuffer) return;
+      await ensureAudioGraph();
+      if (isPlaying) {
+        stopPlayback();
+        lcdStatus.textContent = 'STOPPED';
+        return;
+      }
+      if (isMonitoring) {
         isMonitoring = false;
-        isRecording = false;
-        audioLed.className = 'led-dot';
-        recLed.className = 'led-dot';
-        btnMonitor.textContent = '◉ MONITOR IN';
-        drawIdleScope();
-        vuFill.style.width = '0%';
-        vuPeakMark.style.left = '0%';
-        clipBadge.classList.remove('active');
+        connectInputToMonitor(false);
+        btnMonitor.classList.remove('active-monitor');
+        ledMonitor.className = 'led';
+        lcdLive.textContent = 'LIVE: OFF';
       }
+      playSource = audioCtx.createBufferSource();
+      playSource.buffer = recordedBuffer;
+      playSource.loop = true;
+      playSource.connect(processorNode);
+      playSource.connect(dryGain);
+      playSource.start(0);
+      isPlaying = true;
+      btnPlay.textContent = 'STOP';
+      lcdStatus.textContent = 'PLAYING';
+    });
 
-      btnMonitor.addEventListener('click', async () => {
-        if (isRecording) return;
-        if (isMonitoring) {
-          releaseAudioInput();
-          showToast('Monitor de entrada desactivado');
-          return;
-        }
-        try {
-          await ensureAudioInput();
-          isMonitoring = true;
-          btnMonitor.textContent = '◎ MONITOR ON';
-          startVisualizer();
-          showToast('Entrada activa (ECHO/NOISE/AGC desactivados)');
-        } catch (err) {
-          console.error(err);
-          showToast('No se pudo acceder a la entrada de audio: ' + err.message);
-        }
-      });
+    // Offline WAV Export with SP-1200 DSP
+    btnExport.addEventListener('click', async () => {
+      if (!recordedBuffer) return;
+      lcdStatus.textContent = 'RENDERING...';
+      btnExport.disabled = true;
 
-      btnRecord.addEventListener('click', async () => {
-        if (isRecording) return;
-        // Detener cualquier reproducción activa antes de grabar
-        stopPlayback();
+      const { c, bits, sr, cutoff } = getCrunchParams();
+      const length = recordedBuffer.length;
+      const sampleRate = recordedBuffer.sampleRate;
 
-        try {
-          recChannels = Number(channelMode.value) === 1 ? 1 : 2;
-          await ensureAudioInput();
-          recordedBuffers = [[], []];
-          recordedFrames = 0;
-          maxSessionPeak = 0;
-          currentPeakHold = 0;
-          recStartTime = performance.now();
-          isMonitoring = true;
-          isRecording = true;
+      // Apply bitcrushing & zero-order hold offline
+      const crushedBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
+      const step = Math.pow(0.5, bits - 1);
+      const holdSamples = Math.max(1, sampleRate / sr);
 
-          btnRecord.disabled = true;
-          btnMonitor.disabled = true;
-          channelMode.disabled = true;
-          btnStopRec.disabled = false;
-          recLed.className = 'led-dot orange blink';
-          audioLed.className = 'led-dot orange';
-
-          startVisualizer();
-          showToast('Grabando WAV PCM 16-bit... Pulsa WRITE+SOUND+PLAY en PO-33');
-        } catch (err) {
-          console.error(err);
-          showToast('Error al iniciar grabación: ' + err.message);
-        }
-      });
-
-      btnStopRec.addEventListener('click', () => {
-        if (!isRecording) return;
-        isRecording = false;
-
-        const actualSampleRate = audioCtx ? audioCtx.sampleRate : TARGET_SAMPLE_RATE;
-        const leftRaw = mergeFloat32Chunks(recordedBuffers[0], recordedFrames);
-        const left44k = resampleLinear(leftRaw, actualSampleRate, TARGET_SAMPLE_RATE);
-
-        let channelsData;
-        if (recChannels === 2) {
-          const rightRaw = mergeFloat32Chunks(recordedBuffers[1], recordedFrames);
-          const right44k = resampleLinear(rightRaw, actualSampleRate, TARGET_SAMPLE_RATE);
-          channelsData = [left44k, right44k];
-        } else {
-          channelsData = [left44k];
-        }
-
-        const wavBlob = encodeWavPcm16(channelsData, TARGET_SAMPLE_RATE);
-        const durationSec = left44k.length / TARGET_SAMPLE_RATE;
-
-        // Restaurar controles
-        btnRecord.disabled = false;
-        btnMonitor.disabled = false;
-        channelMode.disabled = false;
-        btnStopRec.disabled = true;
-        recLed.className = 'led-dot';
-        audioLed.className = 'led-dot green';
-
-        // Liberar entrada de audio
-        releaseAudioInput();
-
-        if (durationSec < 0.2) {
-          showToast('Grabación demasiado corta, descartada');
-          return;
-        }
-
-        // Abrir modal de guardado
-        openSaveModal({
-          blob: wavBlob,
-          duration: durationSec,
-          size: wavBlob.size,
-          channels: recChannels,
-          sampleRate: TARGET_SAMPLE_RATE,
-          defaultName: `PO33_Backup_${todayIso()}`,
-          modeLabel: 'GRABACIÓN PCM'
-        });
-      });
-
-      /* ===================================================================
-         MODAL DE GUARDADO / IMPORTACIÓN
-         =================================================================== */
-      function openSaveModal(payload) {
-        pendingSavePayload = payload;
-        saveModalTitle.textContent = payload.modeLabel || 'GUARDAR BACKUP WAV PCM';
-        saveModalMeta.textContent = `${formatDuration(payload.duration)} · ${formatBytes(payload.size)} · ${payload.channels}CH`;
-        projName.value = payload.defaultName || '';
-        projBpm.value = '';
-        projDate.value = todayIso();
-        projNotes.value = '';
-        saveModal.classList.add('open');
-        setTimeout(() => projName.focus(), 60);
-      }
-
-      function closeSaveModal() {
-        saveModal.classList.remove('open');
-        pendingSavePayload = null;
-      }
-
-      btnCancelSave.addEventListener('click', () => {
-        closeSaveModal();
-        showToast('Backup descartado');
-      });
-
-      saveForm.addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        if (!pendingSavePayload || !db) return;
-
-        const name = projName.value.trim();
-        if (!name) {
-          projName.focus();
-          return;
-        }
-
-        const record = {
-          id: 'po33_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          name,
-          bpm: projBpm.value ? Number(projBpm.value) : null,
-          date: projDate.value || todayIso(),
-          notes: projNotes.value.trim(),
-          duration: pendingSavePayload.duration || 0,
-          size: pendingSavePayload.blob.size,
-          channels: pendingSavePayload.channels || 2,
-          sampleRate: pendingSavePayload.sampleRate || TARGET_SAMPLE_RATE,
-          wavBlob: pendingSavePayload.blob,
-          createdAt: Date.now()
-        };
-
-        try {
-          await dbPut(record);
-          projects.unshift(record);
-          renderProjects();
-          closeSaveModal();
-          showToast(`Guardado "${name}" en IndexedDB`);
-        } catch (err) {
-          console.error(err);
-          showToast('Error guardando en IndexedDB (¿espacio lleno?)');
-        }
-      });
-
-      /* ===================================================================
-         IMPORTAR ARCHIVOS .WAV EXTERNOS
-         =================================================================== */
-      btnImportWav.addEventListener('click', () => {
-        importFileInput.value = '';
-        importFileInput.click();
-      });
-
-      importFileInput.addEventListener('change', async (ev) => {
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-
-        const baseName = file.name.replace(/\.wav$/i, '');
-        let duration = 0;
-        let channels = 2;
-        let sampleRate = TARGET_SAMPLE_RATE;
-
-        // Intentar leer cabecera WAV básica para mostrar duración/canales
-        try {
-          const head = await file.slice(0, 64).arrayBuffer();
-          const view = new DataView(head);
-          if (view.byteLength >= 44) {
-            const ch = view.getUint16(22, true);
-            const sr = view.getUint32(24, true);
-            const byteRate = view.getUint32(28, true);
-            if (ch >= 1 && ch <= 2) channels = ch;
-            if (sr >= 8000 && sr <= 192000) sampleRate = sr;
-            if (byteRate > 0) duration = Math.max(0, (file.size - 44) / byteRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const src = recordedBuffer.getChannelData(ch);
+        const dst = crushedBuffer.getChannelData(ch);
+        let hc = 0;
+        let held = 0;
+        for (let i = 0; i < length; i++) {
+          hc += 1;
+          if (hc >= holdSamples) {
+            hc -= holdSamples;
+            held = Math.round(src[i] / step) * step;
           }
-        } catch (e) {
-          // fallback silencioso
+          dst[i] = held;
         }
-
-        const wavBlob = new Blob([file], { type: 'audio/wav' });
-        openSaveModal({
-          blob: wavBlob,
-          duration,
-          size: wavBlob.size,
-          channels,
-          sampleRate,
-          defaultName: baseName,
-          modeLabel: 'IMPORTAR .WAV'
-        });
-      });
-
-      /* ===================================================================
-         REPRODUCCIÓN / TRANSFERENCIA AL PO-33 (VOLUMEN AL 100%)
-         =================================================================== */
-      function stopPlayback() {
-        audioEl.pause();
-        audioEl.currentTime = 0;
-        if (activeObjectUrl) {
-          URL.revokeObjectURL(activeObjectUrl);
-          activeObjectUrl = null;
-        }
-        activeProjectId = null;
-        activePlayer.classList.remove('visible');
-        playLed.className = 'led-dot';
-        progressBarFill.style.width = '0%';
-        playerTime.textContent = '00:00 / 00:00';
-        renderProjects();
       }
 
-      function playProject(project) {
-        if (!project || !project.wavBlob) return;
+      const offlineCtx = new OfflineAudioContext(2, length, sampleRate);
+      const srcNode = offlineCtx.createBufferSource();
+      srcNode.buffer = crushedBuffer;
 
-        // Si ya está cargado ese proyecto, alternar play/pausa
-        if (activeProjectId === project.id && activeObjectUrl) {
-          if (audioEl.paused) {
-            audioEl.volume = 1.0;
-            audioEl.play().catch((e) => showToast('Error de reproducción: ' + e.message));
-          } else {
-            audioEl.pause();
-          }
-          return;
+      const shaper = offlineCtx.createWaveShaper();
+      shaper.curve = makeSaturationCurve(c);
+
+      const lpf = offlineCtx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.frequency.value = cutoff;
+      lpf.Q.value = 0.9 + c * 1.4;
+
+      srcNode.connect(shaper);
+      shaper.connect(lpf);
+      lpf.connect(offlineCtx.destination);
+      srcNode.start(0);
+
+      const rendered = await offlineCtx.startRendering();
+      const wavBlob = bufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sp1200_ko_${Date.now()}.wav`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      lcdStatus.textContent = 'EXPORTED!';
+      btnExport.disabled = false;
+    });
+
+    function bufferToWav(buffer) {
+      const numOfChan = buffer.numberOfChannels;
+      const length = buffer.length * numOfChan * 2 + 44;
+      const out = new ArrayBuffer(length);
+      const view = new DataView(out);
+      let pos = 0;
+
+      const setUint16 = (data) => { view.setUint16(pos, data, true); pos += 2; };
+      const setUint32 = (data) => { view.setUint32(pos, data, true); pos += 4; };
+
+      setUint32(0x46464952); // "RIFF"
+      setUint32(length - 8);
+      setUint32(0x45564157); // "WAVE"
+      setUint32(0x20746d66); // "fmt "
+      setUint32(16);
+      setUint16(1); // PCM
+      setUint16(numOfChan);
+      setUint32(buffer.sampleRate);
+      setUint32(buffer.sampleRate * 2 * numOfChan);
+      setUint16(numOfChan * 2);
+      setUint16(16);
+      setUint32(0x61746164); // "data"
+      setUint32(length - pos - 4);
+
+      const channels = [];
+      for (let i = 0; i < numOfChan; i++) channels.push(buffer.getChannelData(i));
+
+      let offset = 0;
+      while (pos < length) {
+        for (let i = 0; i < numOfChan; i++) {
+          let sample = Math.max(-1, Math.min(1, channels[i][offset]));
+          sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+          view.setInt16(pos, sample, true);
+          pos += 2;
         }
-
-        stopPlayback();
-        activeProjectId = project.id;
-        activeObjectUrl = URL.createObjectURL(project.wavBlob);
-        audioEl.src = activeObjectUrl;
-        audioEl.volume = 1.0; // Forzar 100% para transferencia limpia
-
-        playerTitle.textContent = project.name;
-        activePlayer.classList.add('visible');
-        btnPlayerPause.textContent = '❚❚ PAUSA';
-        playLed.className = 'led-dot green blink';
-
-        audioEl.play()
-          .then(() => {
-            showToast('Transfiriendo al PO-33 (VOL 100%)...');
-            renderProjects();
-          })
-          .catch((err) => {
-            console.error(err);
-            showToast('No se pudo reproducir el WAV: ' + err.message);
-            stopPlayback();
-          });
+        offset++;
       }
+      return new Blob([out], { type: 'audio/wav' });
+    }
 
-      audioEl.addEventListener('timeupdate', () => {
-        const cur = audioEl.currentTime || 0;
-        const dur = audioEl.duration || 0;
-        const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-        progressBarFill.style.width = pct + '%';
-        playerTime.textContent = `${formatDuration(cur)} / ${formatDuration(dur)}`;
-      });
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      const d = Math.floor((sec % 1) * 10);
+      return `${m}:${s}.${d}`;
+    }
 
-      audioEl.addEventListener('pause', () => {
-        if (activeProjectId) {
-          btnPlayerPause.textContent = '▶ PLAY';
-          playLed.className = 'led-dot';
-        }
-      });
-
-      audioEl.addEventListener('play', () => {
-        btnPlayerPause.textContent = '❚❚ PAUSA';
-        playLed.className = 'led-dot green blink';
-      });
-
-      audioEl.addEventListener('ended', () => {
-        showToast('Transferencia finalizada. Comprueba el PO-33');
-        stopPlayback();
-      });
-
-      btnPlayerPause.addEventListener('click', () => {
-        if (!activeProjectId) return;
-        if (audioEl.paused) {
-          audioEl.volume = 1.0;
-          audioEl.play();
-        } else {
-          audioEl.pause();
-        }
-      });
-
-      btnPlayerStop.addEventListener('click', stopPlayback);
-
-      progressBarWrap.addEventListener('click', (ev) => {
-        if (!activeProjectId || !audioEl.duration) return;
-        const rect = progressBarWrap.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
-        audioEl.currentTime = ratio * audioEl.duration;
-      });
-
-      /* ===================================================================
-         DESCARGA Y ELIMINACIÓN
-         =================================================================== */
-      function downloadProject(project) {
-        if (!project || !project.wavBlob) return;
-        const url = URL.createObjectURL(project.wavBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${sanitizeFilename(project.name)}.wav`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Descargando ${a.download}`);
+    function drawScope() {
+      requestAnimationFrame(drawScope);
+      if (isRecording) {
+        lcdTime.textContent = formatTime((performance.now() - recStartTime) / 1000);
       }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!analyserNode) return;
 
-      function requestDeleteProject(project) {
-        pendingDeleteId = project.id;
-        confirmMessage.textContent = `¿Eliminar permanentemente "${project.name}" de IndexedDB?`;
-        confirmModal.classList.add('open');
+      const data = new Uint8Array(analyserNode.frequencyBinCount);
+      analyserNode.getByteTimeDomainData(data);
+
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#1B2416';
+      ctx.beginPath();
+      const sliceWidth = canvas.width / data.length;
+      let x = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = data[i] / 128.0;
+        const y = (v * canvas.height) / 2;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        x += sliceWidth;
       }
-
-      btnCancelDelete.addEventListener('click', () => {
-        pendingDeleteId = null;
-        confirmModal.classList.remove('open');
-      });
-
-      btnConfirmDelete.addEventListener('click', async () => {
-        if (!pendingDeleteId || !db) return;
-        const id = pendingDeleteId;
-        pendingDeleteId = null;
-        confirmModal.classList.remove('open');
-
-        if (activeProjectId === id) {
-          stopPlayback();
-        }
-
-        try {
-          await dbDelete(id);
-          projects = projects.filter((p) => p.id !== id);
-          renderProjects();
-          showToast('Proyecto eliminado');
-        } catch (err) {
-          console.error(err);
-          showToast('Error al eliminar el proyecto');
-        }
-      });
-
-      /* ===================================================================
-         RENDERIZADO DE LA LISTA Y BUSCADOR
-         =================================================================== */
-      searchInput.addEventListener('input', renderProjects);
-
-      function renderProjects() {
-        const query = searchInput.value.trim().toLowerCase();
-        const totalSize = projects.reduce((acc, p) => acc + (p.size || 0), 0);
-
-        projectCountText.textContent = `${projects.length} ${projects.length === 1 ? 'PROYECTO' : 'PROYECTOS'}`;
-        storageSizeText.textContent = `ESPACIO: ${formatBytes(totalSize)}`;
-
-        const filtered = projects.filter((p) => {
-          if (!query) return true;
-          const hay = `${p.name || ''} ${p.bpm || ''} ${p.notes || ''} ${p.date || ''}`.toLowerCase();
-          return hay.includes(query);
-        });
-
-        if (filtered.length === 0) {
-          projectList.innerHTML = query
-            ? `<div class="empty-state">SIN RESULTADOS PARA "${escapeHtml(query.toUpperCase())}".</div>`
-            : `<div class="empty-state">NO HAY BACKUPS GUARDADOS.<br />GRABA DESDE TU PO-33 O IMPORTA UN ARCHIVO .WAV</div>`;
-          return;
-        }
-
-        projectList.innerHTML = '';
-        filtered.forEach((proj) => {
-          const card = document.createElement('article');
-          card.className = 'project-card' + (proj.id === activeProjectId ? ' playing' : '');
-
-          const bpmHtml = proj.bpm ? `<span class="bpm-badge">${escapeHtml(proj.bpm)} BPM</span>` : '';
-          const notesHtml = proj.notes
-            ? `<div class="project-notes">${escapeHtml(proj.notes)}</div>`
-            : '';
-
-          card.innerHTML = `
-            <div class="project-top">
-              <h3 class="project-title">${escapeHtml(proj.name)}</h3>
-              ${bpmHtml}
-            </div>
-            <div class="project-meta">
-              <span>📅 ${escapeHtml(proj.date || '—')}</span>
-              <span>⏱ ${formatDuration(proj.duration || 0)}</span>
-              <span>💾 ${formatBytes(proj.size || 0)}</span>
-              <span>${proj.channels === 1 ? 'MONO' : 'ESTÉREO'}</span>
-            </div>
-            ${notesHtml}
-            <div class="project-actions">
-              <button type="button" class="btn btn-orange btn-sm" data-action="play">
-                ${proj.id === activeProjectId ? '❚❚ EN TRANSFERENCIA' : '▶ PLAY / TRANSFERIR AL PO-33'}
-              </button>
-              <button type="button" class="btn btn-gray btn-sm" data-action="download">
-                ↓ DESCARGAR .WAV
-              </button>
-              <button type="button" class="btn btn-danger btn-sm" data-action="delete">
-                ✕ ELIMINAR
-              </button>
-            </div>
-          `;
-
-          card.querySelector('[data-action="play"]').addEventListener('click', () => playProject(proj));
-          card.querySelector('[data-action="download"]').addEventListener('click', () => downloadProject(proj));
-          card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDeleteProject(proj));
-          projectList.appendChild(card);
-        });
-      }
-
-      /* ===================================================================
-         ARRANQUE
-         =================================================================== */
-      window.addEventListener('resize', () => {
-        resizeCanvas();
-        if (!isMonitoring && !isRecording) drawIdleScope();
-      });
-
-      window.addEventListener('load', () => {
-        resizeCanvas();
-        drawIdleScope();
-        initDB();
-      });
-    })();
+      ctx.lineTo(canvas.width, canvas.height / 2);
+      ctx.stroke();
+    }
   </script>
 </body>
 </html>
