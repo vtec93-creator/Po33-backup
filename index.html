@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SP-1200 // K.O. MASTER</title>
+  <title>SP-1200 // K.O. MASTER PRO</title>
   <style>
     :root {
       --chassis-bg: #E6E4DF;
       --chassis-dark: #D5D2CA;
+      --chassis-card: #DDDAD2;
       --chassis-border: #1A1A1A;
       --te-orange: #FF4D00;
       --te-orange-dim: #C93D00;
@@ -47,7 +48,7 @@
 
     .unit {
       width: 100%;
-      max-width: 440px;
+      max-width: 448px;
       background: var(--chassis-bg);
       border: 2px solid var(--chassis-border);
       border-radius: 10px;
@@ -55,7 +56,7 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
 
     /* Header */
@@ -206,14 +207,14 @@
 
     canvas#scope {
       width: 100%;
-      height: 46px;
+      height: 44px;
       display: block;
       background: rgba(27, 36, 22, 0.08);
       border: 1px solid rgba(27, 36, 22, 0.22);
       border-radius: 2px;
     }
 
-    /* Buttons */
+    /* Top Action Row */
     .monitor-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -289,10 +290,10 @@
       background: var(--chassis-dark);
       border: 1.5px solid var(--chassis-border);
       border-radius: 4px;
-      padding: 10px 11px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .fader-header {
@@ -316,7 +317,7 @@
       padding: 2px 6px;
       border-radius: 2px;
       font-size: 10px;
-      min-width: 40px;
+      min-width: 42px;
       text-align: center;
     }
 
@@ -328,7 +329,7 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 9px;
+      height: 8px;
       background: #1E1E1E;
       border-radius: 2px;
       outline: none;
@@ -338,8 +339,8 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 26px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       background: var(--te-orange);
       border: 2px solid #1A1A1A;
       border-radius: 3px;
@@ -375,10 +376,10 @@
       background: var(--chassis-dark);
       border: 1.5px solid var(--chassis-border);
       border-radius: 4px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .fx-mini-top {
@@ -419,7 +420,7 @@
       color: #FFF;
       border: 1.5px solid #1A1A1A;
       border-radius: 4px;
-      padding: 14px 12px;
+      padding: 13px 12px;
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 800;
@@ -452,7 +453,7 @@
       color: #FFF;
       border: 1.5px solid #1A1A1A;
       border-radius: 4px;
-      padding: 14px 12px;
+      padding: 13px 12px;
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 800;
@@ -600,11 +601,11 @@
         <div class="brand-title">
           SP-1200 <span class="badge-te">K.O.</span>
         </div>
-        <div class="brand-sub">PO-33 MASTERING SUITE // LINE MODE</div>
+        <div class="brand-sub">PO-33 MASTERING SUITE // KOALA BUS CHAIN</div>
       </div>
       <div class="specs-tag">
-        12-BIT / 26.04 kHz<br />
-        STEREO + REV
+        EQ + COMP + LIM<br />
+        BIT + STEREO + REV
       </div>
     </div>
 
@@ -626,7 +627,7 @@
           </div>
           <span id="meterDb">-∞dB</span>
         </div>
-        <canvas id="scope" width="360" height="46"></canvas>
+        <canvas id="scope" width="360" height="44"></canvas>
         <div class="lcd-sub">
           <span id="lcdHint">USA AURICULARES PARA MONITOR</span>
           <span id="lcdRate">SP: 15%</span>
@@ -645,7 +646,7 @@
       </button>
     </div>
 
-    <!-- Input Gain Fader (recalibrated for clean PO-33 signal) -->
+    <!-- Input Gain Fader -->
     <div class="fader-panel">
       <div class="fader-header">
         <span>INPUT GAIN (CLEAN LEVEL)</span>
@@ -662,10 +663,10 @@
       </div>
     </div>
 
-    <!-- SP-1200 Crunch Fader (defaults to 15% sweet spot) -->
+    <!-- SP-1200 / Bitcooker + Warm Filter -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>SP-1200 / 12-BIT + SSM2044</span>
+        <span>SP-1200 / BITCOOKER + EQ/FILTER</span>
         <span id="crunchVal" class="fader-val">15%</span>
       </div>
       <input id="crunchSlider" type="range" min="0" max="100" value="15" />
@@ -676,17 +677,17 @@
       </div>
     </div>
 
-    <!-- Master FX: Stereoizer + Reverb -->
+    <!-- Master FX Row 1: Stereoizer + Reverb -->
     <div class="master-fx-grid">
       <div class="fx-mini-card">
         <div class="fx-mini-top">
           <span>STEREOIZER</span>
           <button id="btnStereo" class="fx-toggle-btn on" type="button">ON</button>
         </div>
-        <input id="stereoSlider" class="fx-slider" type="range" min="0" max="100" value="45" />
+        <input id="stereoSlider" class="fx-slider" type="range" min="0" max="100" value="40" />
         <div class="fader-scale">
           <span>MONO</span>
-          <span id="stereoVal">45%</span>
+          <span id="stereoVal">40%</span>
           <span>WIDE</span>
         </div>
       </div>
@@ -696,11 +697,40 @@
           <span>REVERB</span>
           <button id="btnReverb" class="fx-toggle-btn on" type="button">ON</button>
         </div>
-        <input id="reverbSlider" class="fx-slider" type="range" min="0" max="100" value="20" />
+        <input id="reverbSlider" class="fx-slider" type="range" min="0" max="100" value="18" />
         <div class="fader-scale">
           <span>DRY</span>
-          <span id="reverbVal">20%</span>
+          <span id="reverbVal">18%</span>
           <span>SPACE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master FX Row 2: Compressor + Limiter (matching Koala bus stack) -->
+    <div class="master-fx-grid">
+      <div class="fx-mini-card">
+        <div class="fx-mini-top">
+          <span>COMPRESSOR</span>
+          <button id="btnComp" class="fx-toggle-btn on" type="button">ON</button>
+        </div>
+        <input id="compSlider" class="fx-slider" type="range" min="0" max="100" value="45" />
+        <div class="fader-scale">
+          <span>OPEN</span>
+          <span id="compVal">45%</span>
+          <span>GLUE</span>
+        </div>
+      </div>
+
+      <div class="fx-mini-card">
+        <div class="fx-mini-top">
+          <span>LIMITER</span>
+          <button id="btnLim" class="fx-toggle-btn on" type="button">ON</button>
+        </div>
+        <input id="limSlider" class="fx-slider" type="range" min="0" max="100" value="55" />
+        <div class="fader-scale">
+          <span>SOFT</span>
+          <span id="limVal">55%</span>
+          <span>LOUD</span>
         </div>
       </div>
     </div>
@@ -725,7 +755,7 @@
     </div>
 
     <div class="footer-note">
-      Motor de audio estabilizado sin cortes.<br />
+      Alineado con tu cadena de Koala: <b>EQ + COMP + LIMITER + BITCOOKER</b> y <b>REVERB + STEREOIZER + FILTER</b>.<br />
       Renombra tus beats en la lista y expórtalos ya masterizados en <b>.WAV</b>.
     </div>
   </div>
@@ -741,29 +771,34 @@
     let wetGain = null;
     let masterGain = null;
 
-    // Stereoizer & Reverb nodes
-    let stereoSplit = null;
-    let stereoMerge = null;
+    // Stereoizer, Reverb, Compressor & Limiter nodes
     let stereoDelayL = null;
     let stereoDelayR = null;
     let stereoWidthGain = null;
-    let stereoBypassGain = null;
 
     let reverbConvolver = null;
-    let reverbSend = null;
     let reverbWetGain = null;
+    let reverbLowCut = null;
+    let reverbHighCut = null;
+
+    let compNode = null;
+    let compWetGain = null;
+    let compDryBridge = null;
+
+    let limNode = null;
+    let limWetGain = null;
+    let limDryBridge = null;
 
     let recNode = null;
     let workletNode = null;
     let workletReady = false;
 
-    // Smooth, glitch-free SP-1200 AudioWorklet
     const WORKLET_CODE = `
       class SP1200Processor extends AudioWorkletProcessor {
         static get parameterDescriptors() {
           return [
-            { name: 'bits', defaultValue: 12.5, minValue: 10, maxValue: 16, automationRate: 'k-rate' },
-            { name: 'targetSr', defaultValue: 26040, minValue: 16000, maxValue: 48000, automationRate: 'k-rate' },
+            { name: 'bits', defaultValue: 12.6, minValue: 10.5, maxValue: 16, automationRate: 'k-rate' },
+            { name: 'targetSr', defaultValue: 26040, minValue: 18000, maxValue: 48000, automationRate: 'k-rate' },
             { name: 'amount', defaultValue: 0.15, minValue: 0, maxValue: 1, automationRate: 'k-rate' }
           ];
         }
@@ -816,8 +851,9 @@
               this.holdCounter -= holdSamples;
               const qL = Math.round(sL / step) * step;
               const qR = Math.round(sR / step) * step;
-              this.heldL = sL + (qL - sL) * Math.min(1, amount * 2.2);
-              this.heldR = sR + (qR - sR) * Math.min(1, amount * 2.2);
+              const blend = Math.min(1, amount * 2.0);
+              this.heldL = sL + (qL - sL) * blend;
+              this.heldR = sR + (qR - sR) * blend;
             }
 
             if (outL) outL[i] = this.heldL;
@@ -826,7 +862,7 @@
 
           this.peak = Math.max(blockPeak, this.peak * 0.75);
           this.frameCounter += 1;
-          if (this.frameCounter % 5 === 0) {
+          if (this.frameCounter % 6 === 0) {
             this.port.postMessage({ type: 'peak', peak: this.peak });
           }
 
@@ -840,24 +876,24 @@
     let isRecording = false;
     let activePlaySource = null;
     let activePlayingId = null;
+
     let fxEnabled = true;
     let stereoEnabled = true;
     let reverbEnabled = true;
+    let compEnabled = true;
+    let limEnabled = true;
 
     let recordedLeft = [];
     let recordedRight = [];
     let recordedLength = 0;
     let recStartTime = 0;
 
-    // Takes storage: { id, name, duration, buffer }
     let takes = [];
     let takeCounter = 1;
 
-    // Input metering & clip hold
     let currentPeak = 0;
     let clipHoldUntil = 0;
 
-    // UI Elements
     const btnMonitor = document.getElementById('btnMonitor');
     const ledMonitor = document.getElementById('ledMonitor');
     const btnToggleFx = document.getElementById('btnToggleFx');
@@ -882,6 +918,14 @@
     const reverbSlider = document.getElementById('reverbSlider');
     const reverbVal = document.getElementById('reverbVal');
 
+    const btnComp = document.getElementById('btnComp');
+    const compSlider = document.getElementById('compSlider');
+    const compVal = document.getElementById('compVal');
+
+    const btnLim = document.getElementById('btnLim');
+    const limSlider = document.getElementById('limSlider');
+    const limVal = document.getElementById('limVal');
+
     const btnRec = document.getElementById('btnRec');
     const ledRec = document.getElementById('ledRec');
     const recLabel = document.getElementById('recLabel');
@@ -899,21 +943,26 @@
     const canvas = document.getElementById('scope');
     const ctx = canvas.getContext('2d');
 
-    function createImpulseResponse(context, duration = 1.1, decay = 2.6) {
-      const length = Math.floor(context.sampleRate * duration);
-      const impulse = context.createBuffer(2, length, context.sampleRate);
+    function createImpulseResponse(context, duration = 1.35, decay = 2.8) {
+      const preDelaySamples = Math.floor(context.sampleRate * 0.018);
+      const totalLength = Math.floor(context.sampleRate * duration) + preDelaySamples;
+      const impulse = context.createBuffer(2, totalLength, context.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
         const data = impulse.getChannelData(ch);
-        for (let i = 0; i < length; i++) {
-          const env = Math.pow(1 - i / length, decay);
-          data[i] = (Math.random() * 2 - 1) * env * 0.45;
+        let lp = 0;
+        for (let i = preDelaySamples; i < totalLength; i++) {
+          const idx = i - preDelaySamples;
+          const env = Math.pow(1 - idx / (totalLength - preDelaySamples), decay);
+          const white = Math.random() * 2 - 1;
+          lp = lp * 0.65 + white * 0.35;
+          data[i] = lp * env * 0.42;
         }
       }
       return impulse;
     }
 
     function makeWarmCurve(amount) {
-      const k = amount * 0.85;
+      const k = amount * 0.75;
       const samples = 1024;
       const curve = new Float32Array(samples);
       for (let i = 0; i < samples; i++) {
@@ -923,19 +972,33 @@
       return curve;
     }
 
-    // Calibrated so 15% feels like the sweet spot and 0..100% stays musical
     function getMasterParams() {
       const c = parseInt(crunchSlider.value, 10) / 100;
-      const bits = 13 - c * 1.5;
-      const sr = Math.round(28000 - c * 2500);
-      const cutoff = Math.round(14500 - c * 6000);
+      const bits = 13 - c * 1.4;
+      const sr = Math.round(28000 - c * 2200);
+      const cutoff = Math.round(14500 - c * 5800);
+
       const width = stereoEnabled ? parseInt(stereoSlider.value, 10) / 100 : 0;
-      const revMix = reverbEnabled ? (parseInt(reverbSlider.value, 10) / 100) * 0.45 : 0;
-      return { c, bits, sr, cutoff, width, revMix };
+      const revMix = reverbEnabled ? (parseInt(reverbSlider.value, 10) / 100) * 0.38 : 0;
+
+      const compAmt = compEnabled ? parseInt(compSlider.value, 10) / 100 : 0;
+      const compThreshold = -10 - compAmt * 16;
+      const compRatio = 2.0 + compAmt * 4.5;
+      const compMakeup = 1 + compAmt * 0.22;
+
+      const limAmt = limEnabled ? parseInt(limSlider.value, 10) / 100 : 0;
+      const limThreshold = -2 - limAmt * 8;
+      const limDrive = 1 + limAmt * 0.65;
+
+      return {
+        c, bits, sr, cutoff,
+        width, revMix,
+        compAmt, compThreshold, compRatio, compMakeup,
+        limAmt, limThreshold, limDrive
+      };
     }
 
     function updateInputGain() {
-      // Scaled safely so 100% is clean unity and 150% gives gentle headroom without harshness
       const raw = parseInt(gainSlider.value, 10) / 100;
       const scaledGain = raw * 0.65;
       gainVal.textContent = `${gainSlider.value}%`;
@@ -945,10 +1008,12 @@
     }
 
     function updateMasterSettings() {
-      const { c, bits, sr, cutoff, width, revMix } = getMasterParams();
+      const p = getMasterParams();
       crunchVal.textContent = `${crunchSlider.value}%`;
       stereoVal.textContent = `${stereoSlider.value}%`;
       reverbVal.textContent = `${reverbSlider.value}%`;
+      compVal.textContent = `${compSlider.value}%`;
+      limVal.textContent = `${limSlider.value}%`;
       lcdRate.textContent = `SP: ${crunchSlider.value}%`;
 
       if (!audioCtx) return;
@@ -965,26 +1030,56 @@
       }
 
       if (lpfNode) {
-        lpfNode.frequency.setTargetAtTime(cutoff, now, 0.02);
-        lpfNode.Q.setTargetAtTime(0.7 + c * 0.4, now, 0.02);
+        lpfNode.frequency.setTargetAtTime(p.cutoff, now, 0.02);
+        lpfNode.Q.setTargetAtTime(0.7 + p.c * 0.35, now, 0.02);
       }
       if (shaperNode) {
-        shaperNode.curve = makeWarmCurve(c);
+        shaperNode.curve = makeWarmCurve(p.c);
       }
       if (workletNode) {
-        workletNode.parameters.get('bits').setTargetAtTime(bits, now, 0.02);
-        workletNode.parameters.get('targetSr').setTargetAtTime(sr, now, 0.02);
-        workletNode.parameters.get('amount').setTargetAtTime(c, now, 0.02);
+        workletNode.parameters.get('bits').setTargetAtTime(p.bits, now, 0.02);
+        workletNode.parameters.get('targetSr').setTargetAtTime(p.sr, now, 0.02);
+        workletNode.parameters.get('amount').setTargetAtTime(p.c, now, 0.02);
       }
 
       if (stereoDelayL && stereoDelayR && stereoWidthGain) {
-        stereoDelayL.delayTime.setTargetAtTime(0.008 + width * 0.012, now, 0.02);
-        stereoDelayR.delayTime.setTargetAtTime(0.014 + width * 0.016, now, 0.02);
-        stereoWidthGain.gain.setTargetAtTime(width * 0.85, now, 0.02);
+        stereoDelayL.delayTime.setTargetAtTime(0.007 + p.width * 0.011, now, 0.02);
+        stereoDelayR.delayTime.setTargetAtTime(0.013 + p.width * 0.015, now, 0.02);
+        stereoWidthGain.gain.setTargetAtTime(p.width * 0.72, now, 0.02);
       }
 
       if (reverbWetGain) {
-        reverbWetGain.gain.setTargetAtTime(fxEnabled ? revMix : 0, now, 0.02);
+        reverbWetGain.gain.setTargetAtTime(fxEnabled ? p.revMix : 0, now, 0.02);
+      }
+
+      if (compNode && compWetGain && compDryBridge) {
+        compNode.threshold.setTargetAtTime(p.compThreshold, now, 0.02);
+        compNode.ratio.setTargetAtTime(p.compRatio, now, 0.02);
+        compNode.knee.setTargetAtTime(12, now, 0.02);
+        compNode.attack.setTargetAtTime(0.008, now, 0.02);
+        compNode.release.setTargetAtTime(0.14, now, 0.02);
+        if (compEnabled && fxEnabled) {
+          compWetGain.gain.setTargetAtTime(p.compMakeup, now, 0.02);
+          compDryBridge.gain.setTargetAtTime(0, now, 0.02);
+        } else {
+          compWetGain.gain.setTargetAtTime(0, now, 0.02);
+          compDryBridge.gain.setTargetAtTime(1, now, 0.02);
+        }
+      }
+
+      if (limNode && limWetGain && limDryBridge) {
+        limNode.threshold.setTargetAtTime(p.limThreshold, now, 0.02);
+        limNode.knee.setTargetAtTime(2, now, 0.02);
+        limNode.ratio.setTargetAtTime(20, now, 0.02);
+        limNode.attack.setTargetAtTime(0.002, now, 0.02);
+        limNode.release.setTargetAtTime(0.08, now, 0.02);
+        if (limEnabled && fxEnabled) {
+          limWetGain.gain.setTargetAtTime(p.limDrive, now, 0.02);
+          limDryBridge.gain.setTargetAtTime(0, now, 0.02);
+        } else {
+          limWetGain.gain.setTargetAtTime(0, now, 0.02);
+          limDryBridge.gain.setTargetAtTime(1, now, 0.02);
+        }
       }
     }
 
@@ -1019,7 +1114,6 @@
         lpfNode.type = 'lowpass';
         shaperNode = audioCtx.createWaveShaper();
 
-        // Capture clean incoming signal for recording
         recNode = audioCtx.createScriptProcessor(4096, 2, 2);
         const silentGain = audioCtx.createGain();
         silentGain.gain.value = 0;
@@ -1058,7 +1152,6 @@
           inputGainNode.connect(shaperNode);
         }
 
-        // SP-1200 chain -> Stereoizer -> Reverb + Master
         shaperNode.connect(lpfNode);
 
         stereoDelayL = audioCtx.createDelay(0.05);
@@ -1069,22 +1162,55 @@
         stereoDelayL.connect(stereoWidthGain);
         stereoDelayR.connect(stereoWidthGain);
 
-        const wetBus = audioCtx.createGain();
-        lpfNode.connect(wetBus);
-        stereoWidthGain.connect(wetBus);
+        const postStereoBus = audioCtx.createGain();
+        lpfNode.connect(postStereoBus);
+        stereoWidthGain.connect(postStereoBus);
 
-        // Reverb branch
+        reverbLowCut = audioCtx.createBiquadFilter();
+        reverbLowCut.type = 'highpass';
+        reverbLowCut.frequency.value = 180;
+
+        reverbHighCut = audioCtx.createBiquadFilter();
+        reverbHighCut.type = 'lowpass';
+        reverbHighCut.frequency.value = 6500;
+
         reverbConvolver = audioCtx.createConvolver();
-        reverbConvolver.buffer = createImpulseResponse(audioCtx, 1.15, 2.5);
+        reverbConvolver.buffer = createImpulseResponse(audioCtx, 1.35, 2.8);
         reverbWetGain = audioCtx.createGain();
-        wetBus.connect(reverbConvolver);
-        reverbConvolver.connect(reverbWetGain);
-        reverbWetGain.connect(wetGain);
 
-        wetBus.connect(wetGain);
+        postStereoBus.connect(reverbLowCut);
+        reverbLowCut.connect(reverbHighCut);
+        reverbHighCut.connect(reverbConvolver);
+        reverbConvolver.connect(reverbWetGain);
+
+        const preCompBus = audioCtx.createGain();
+        postStereoBus.connect(preCompBus);
+        reverbWetGain.connect(preCompBus);
+
+        compNode = audioCtx.createDynamicsCompressor();
+        compWetGain = audioCtx.createGain();
+        compDryBridge = audioCtx.createGain();
+
+        preCompBus.connect(compNode);
+        compNode.connect(compWetGain);
+        preCompBus.connect(compDryBridge);
+
+        const postCompBus = audioCtx.createGain();
+        compWetGain.connect(postCompBus);
+        compDryBridge.connect(postCompBus);
+
+        limNode = audioCtx.createDynamicsCompressor();
+        limWetGain = audioCtx.createGain();
+        limDryBridge = audioCtx.createGain();
+
+        postCompBus.connect(limNode);
+        limNode.connect(limWetGain);
+        postCompBus.connect(limDryBridge);
+
+        limWetGain.connect(wetGain);
+        limDryBridge.connect(wetGain);
         wetGain.connect(masterGain);
 
-        // Dry bypass branch
         inputGainNode.connect(dryGain);
         dryGain.connect(masterGain);
 
@@ -1126,7 +1252,7 @@
         activePlaySource = null;
       }
       activePlayingId = null;
-      btnPlay.textContent = takes.length ? 'PLAY LAST' : 'PLAY LAST';
+      btnPlay.textContent = 'PLAY LAST';
       renderTakesList();
     }
 
@@ -1163,7 +1289,6 @@
       renderTakesList();
     }
 
-    // Monitor toggle
     btnMonitor.addEventListener('click', async () => {
       try {
         await ensureMicInput();
@@ -1187,11 +1312,10 @@
         ledMonitor.className = 'led';
         lcdLive.textContent = 'LIVE: OFF';
         lcdHint.textContent = 'USA AURICULARES PARA MONITOR';
-        if (!isRecording) lcdStatus.textContent = takes.length ? 'READY' : 'READY';
+        if (!isRecording) lcdStatus.textContent = 'READY';
       }
     });
 
-    // FX Toggle
     btnToggleFx.addEventListener('click', () => {
       fxEnabled = !fxEnabled;
       updateMasterSettings();
@@ -1222,12 +1346,27 @@
       updateMasterSettings();
     });
 
+    btnComp.addEventListener('click', () => {
+      compEnabled = !compEnabled;
+      btnComp.textContent = compEnabled ? 'ON' : 'OFF';
+      btnComp.classList.toggle('on', compEnabled);
+      updateMasterSettings();
+    });
+
+    btnLim.addEventListener('click', () => {
+      limEnabled = !limEnabled;
+      btnLim.textContent = limEnabled ? 'ON' : 'OFF';
+      btnLim.classList.toggle('on', limEnabled);
+      updateMasterSettings();
+    });
+
     gainSlider.addEventListener('input', updateInputGain);
     crunchSlider.addEventListener('input', updateMasterSettings);
     stereoSlider.addEventListener('input', updateMasterSettings);
     reverbSlider.addEventListener('input', updateMasterSettings);
+    compSlider.addEventListener('input', updateMasterSettings);
+    limSlider.addEventListener('input', updateMasterSettings);
 
-    // Record button
     btnRec.addEventListener('click', async () => {
       if (!isRecording) {
         try {
@@ -1297,14 +1436,14 @@
 
     async function renderMasteredWav(take) {
       lcdStatus.textContent = 'MASTERING...';
-      const { c, bits, sr, cutoff, width, revMix } = getMasterParams();
+      const p = getMasterParams();
       const length = take.buffer.length;
       const sampleRate = take.buffer.sampleRate;
 
-      // 1. SP-1200 quantization & sample hold
       const crushedBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
-      const step = Math.pow(0.5, bits - 1);
-      const holdSamples = Math.max(1, sampleRate / sr);
+      const step = Math.pow(0.5, p.bits - 1);
+      const holdSamples = Math.max(1, sampleRate / p.sr);
+      const blend = Math.min(1, p.c * 2.0);
 
       for (let ch = 0; ch < 2; ch++) {
         const src = take.buffer.getChannelData(ch);
@@ -1316,53 +1455,84 @@
           if (hc >= holdSamples) {
             hc -= holdSamples;
             const q = Math.round(src[i] / step) * step;
-            held = src[i] + (q - src[i]) * Math.min(1, c * 2.2);
+            held = src[i] + (q - src[i]) * blend;
           }
           dst[i] = held;
         }
       }
 
-      // 2. Offline mastering chain (SSM2044 filter + stereoizer + reverb)
-      const tailSamples = Math.floor(sampleRate * 1.2);
+      const tailSamples = Math.floor(sampleRate * 1.4);
       const offlineCtx = new OfflineAudioContext(2, length + tailSamples, sampleRate);
       const srcNode = offlineCtx.createBufferSource();
       srcNode.buffer = crushedBuffer;
 
       const shaper = offlineCtx.createWaveShaper();
-      shaper.curve = makeWarmCurve(c);
+      shaper.curve = makeWarmCurve(p.c);
 
       const lpf = offlineCtx.createBiquadFilter();
       lpf.type = 'lowpass';
-      lpf.frequency.value = cutoff;
-      lpf.Q.value = 0.7 + c * 0.4;
+      lpf.frequency.value = p.cutoff;
+      lpf.Q.value = 0.7 + p.c * 0.35;
 
       const delL = offlineCtx.createDelay(0.05);
       const delR = offlineCtx.createDelay(0.05);
       const wGain = offlineCtx.createGain();
-      delL.delayTime.value = 0.008 + width * 0.012;
-      delR.delayTime.value = 0.014 + width * 0.016;
-      wGain.gain.value = width * 0.85;
+      delL.delayTime.value = 0.007 + p.width * 0.011;
+      delR.delayTime.value = 0.013 + p.width * 0.015;
+      wGain.gain.value = p.width * 0.72;
 
-      const sumBus = offlineCtx.createGain();
+      const postStereo = offlineCtx.createGain();
       srcNode.connect(shaper);
       shaper.connect(lpf);
-      lpf.connect(sumBus);
-
+      lpf.connect(postStereo);
       lpf.connect(delL);
       lpf.connect(delR);
       delL.connect(wGain);
       delR.connect(wGain);
-      wGain.connect(sumBus);
+      wGain.connect(postStereo);
 
+      const revHp = offlineCtx.createBiquadFilter();
+      revHp.type = 'highpass';
+      revHp.frequency.value = 180;
+      const revLp = offlineCtx.createBiquadFilter();
+      revLp.type = 'lowpass';
+      revLp.frequency.value = 6500;
       const conv = offlineCtx.createConvolver();
-      conv.buffer = createImpulseResponse(offlineCtx, 1.15, 2.5);
+      conv.buffer = createImpulseResponse(offlineCtx, 1.35, 2.8);
       const revGain = offlineCtx.createGain();
-      revGain.gain.value = revMix;
+      revGain.gain.value = p.revMix;
 
-      sumBus.connect(offlineCtx.destination);
-      sumBus.connect(conv);
+      const preComp = offlineCtx.createGain();
+      postStereo.connect(preComp);
+      postStereo.connect(revHp);
+      revHp.connect(revLp);
+      revLp.connect(conv);
       conv.connect(revGain);
-      revGain.connect(offlineCtx.destination);
+      revGain.connect(preComp);
+
+      const comp = offlineCtx.createDynamicsCompressor();
+      comp.threshold.value = p.compThreshold;
+      comp.ratio.value = p.compRatio;
+      comp.knee.value = 12;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.14;
+      const compGain = offlineCtx.createGain();
+      compGain.gain.value = compEnabled ? p.compMakeup : 1;
+
+      const lim = offlineCtx.createDynamicsCompressor();
+      lim.threshold.value = p.limThreshold;
+      lim.knee.value = 2;
+      lim.ratio.value = 20;
+      lim.attack.value = 0.002;
+      lim.release.value = 0.08;
+      const limGain = offlineCtx.createGain();
+      limGain.gain.value = limEnabled ? p.limDrive : 1;
+
+      preComp.connect(comp);
+      comp.connect(compGain);
+      compGain.connect(lim);
+      lim.connect(limGain);
+      limGain.connect(offlineCtx.destination);
 
       srcNode.start(0);
       const rendered = await offlineCtx.startRendering();
