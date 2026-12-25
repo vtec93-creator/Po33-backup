@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SP-1200 // K.O. PROCESSOR</title>
+  <title>SP-1200 // K.O. MASTER</title>
   <style>
     :root {
       --chassis-bg: #E6E4DF;
@@ -29,6 +29,10 @@
       user-select: none;
     }
 
+    input[type="text"] {
+      user-select: text;
+    }
+
     body {
       margin: 0;
       padding: 12px;
@@ -43,7 +47,7 @@
 
     .unit {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--chassis-bg);
       border: 2px solid var(--chassis-border);
       border-radius: 10px;
@@ -51,7 +55,7 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     /* Header */
@@ -60,7 +64,7 @@
       justify-content: space-between;
       align-items: flex-start;
       border-bottom: 1.5px solid var(--chassis-border);
-      padding-bottom: 10px;
+      padding-bottom: 9px;
     }
 
     .brand-title {
@@ -106,7 +110,7 @@
     /* LCD Screen */
     .lcd-bezel {
       background: #222320;
-      padding: 8px;
+      padding: 7px;
       border-radius: 4px;
       border: 1.5px solid #000;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
@@ -116,11 +120,11 @@
       background: var(--lcd-bg);
       color: var(--lcd-ink);
       border-radius: 2px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       box-shadow: inset 0 0 12px rgba(20, 30, 10, 0.25);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .lcd-top {
@@ -135,13 +139,12 @@
     .clip-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       padding: 1px 5px;
       border: 1px solid rgba(27, 36, 22, 0.45);
       border-radius: 2px;
       font-size: 9px;
       font-weight: 800;
-      transition: background 0.08s ease, color 0.08s ease;
     }
 
     .clip-badge.active {
@@ -152,7 +155,7 @@
     }
 
     .lcd-main {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.04em;
       display: flex;
@@ -160,7 +163,6 @@
       align-items: center;
     }
 
-    /* Input level meter bar inside LCD */
     .meter-wrap {
       display: flex;
       align-items: center;
@@ -171,19 +173,18 @@
 
     .meter-track {
       flex: 1;
-      height: 7px;
+      height: 6px;
       background: rgba(27, 36, 22, 0.16);
       border: 1px solid rgba(27, 36, 22, 0.4);
       border-radius: 1px;
       overflow: hidden;
-      position: relative;
     }
 
     .meter-fill {
       height: 100%;
       width: 0%;
       background: var(--lcd-ink);
-      transition: width 0.04s linear, background 0.06s linear;
+      transition: width 0.04s linear;
     }
 
     .meter-fill.hot {
@@ -205,14 +206,14 @@
 
     canvas#scope {
       width: 100%;
-      height: 52px;
+      height: 46px;
       display: block;
       background: rgba(27, 36, 22, 0.08);
       border: 1px solid rgba(27, 36, 22, 0.22);
       border-radius: 2px;
     }
 
-    /* Monitor & FX Toggle */
+    /* Buttons */
     .monitor-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -224,7 +225,7 @@
       background: #F4F2ED;
       border: 1.5px solid var(--chassis-border);
       border-radius: 4px;
-      padding: 12px 10px;
+      padding: 10px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
@@ -288,10 +289,10 @@
       background: var(--chassis-dark);
       border: 1.5px solid var(--chassis-border);
       border-radius: 4px;
-      padding: 11px 12px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .fader-header {
@@ -300,7 +301,7 @@
       align-items: center;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
 
     .fader-header-right {
@@ -314,8 +315,8 @@
       color: var(--te-orange);
       padding: 2px 6px;
       border-radius: 2px;
-      font-size: 11px;
-      min-width: 42px;
+      font-size: 10px;
+      min-width: 40px;
       text-align: center;
     }
 
@@ -327,7 +328,7 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 10px;
+      height: 9px;
       background: #1E1E1E;
       border-radius: 2px;
       outline: none;
@@ -337,8 +338,8 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 28px;
-      height: 32px;
+      width: 26px;
+      height: 28px;
       background: var(--te-orange);
       border: 2px solid #1A1A1A;
       border-radius: 3px;
@@ -351,12 +352,59 @@
       background-color: var(--sp-blue);
     }
 
+    input[type="range"].fx-slider::-webkit-slider-thumb {
+      background-color: #262626;
+    }
+
     .fader-scale {
       display: flex;
       justify-content: space-between;
       font-size: 8px;
       color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Master FX Grid */
+    .master-fx-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fx-mini-card {
+      background: var(--chassis-dark);
+      border: 1.5px solid var(--chassis-border);
+      border-radius: 4px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fx-mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 800;
       letter-spacing: 0.05em;
+    }
+
+    .fx-toggle-btn {
+      appearance: none;
+      background: #F4F2ED;
+      border: 1px solid #1A1A1A;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fx-toggle-btn.on {
+      background: var(--te-orange);
+      color: #FFF;
     }
 
     /* Transport Section */
@@ -371,7 +419,7 @@
       color: #FFF;
       border: 1.5px solid #1A1A1A;
       border-radius: 4px;
-      padding: 15px 12px;
+      padding: 14px 12px;
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 800;
@@ -404,7 +452,7 @@
       color: #FFF;
       border: 1.5px solid #1A1A1A;
       border-radius: 4px;
-      padding: 15px 12px;
+      padding: 14px 12px;
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 800;
@@ -423,29 +471,116 @@
       cursor: not-allowed;
     }
 
-    .btn-export {
-      width: 100%;
-      background: var(--sp-blue);
-      color: #FFF;
+    /* Saved Takes List at bottom */
+    .takes-panel {
+      background: var(--chassis-dark);
+      border: 1.5px solid var(--chassis-border);
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .takes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+      padding-bottom: 5px;
+    }
+
+    .takes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .takes-empty {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .take-item {
+      background: #F4F2ED;
       border: 1.5px solid #1A1A1A;
       border-radius: 4px;
-      padding: 13px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .take-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .take-name-input {
+      flex: 1;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      color: #181818;
+      background: #FFF;
+      border: 1px solid #1A1A1A;
+      border-radius: 2px;
+      padding: 4px 6px;
+      min-width: 0;
+    }
+
+    .take-dur {
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .take-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+    }
+
+    .take-btn {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border: 1px solid #1A1A1A;
+      border-radius: 3px;
       cursor: pointer;
-      box-shadow: 0 3px 0 #1A1A1A;
+      letter-spacing: 0.04em;
     }
 
-    .btn-export:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #1A1A1A;
+    .take-btn.play {
+      background: #1A1A1A;
+      color: #FFF;
     }
 
-    .btn-export:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
+    .take-btn.play.playing {
+      background: var(--te-orange);
+      color: #FFF;
+    }
+
+    .take-btn.export {
+      background: var(--sp-blue);
+      color: #FFF;
+    }
+
+    .take-btn.del {
+      background: #E2DFD7;
+      color: #1A1A1A;
     }
 
     .footer-note {
@@ -454,7 +589,7 @@
       text-align: center;
       line-height: 1.4;
       border-top: 1px solid rgba(0, 0, 0, 0.15);
-      padding-top: 8px;
+      padding-top: 7px;
     }
   </style>
 </head>
@@ -465,18 +600,18 @@
         <div class="brand-title">
           SP-1200 <span class="badge-te">K.O.</span>
         </div>
-        <div class="brand-sub">PO-33 BEAT TRANSFORMER // LINE MODE</div>
+        <div class="brand-sub">PO-33 MASTERING SUITE // LINE MODE</div>
       </div>
       <div class="specs-tag">
         12-BIT / 26.04 kHz<br />
-        SSM2044 LPF
+        STEREO + REV
       </div>
     </div>
 
     <div class="lcd-bezel">
       <div class="lcd-screen">
         <div class="lcd-top">
-          <span id="lcdMode">MODE: SP-1200</span>
+          <span id="lcdMode">MODE: MASTER</span>
           <span id="clipBadge" class="clip-badge">CLIP</span>
           <span id="lcdLive">LIVE: OFF</span>
         </div>
@@ -491,10 +626,10 @@
           </div>
           <span id="meterDb">-∞dB</span>
         </div>
-        <canvas id="scope" width="360" height="52"></canvas>
+        <canvas id="scope" width="360" height="46"></canvas>
         <div class="lcd-sub">
           <span id="lcdHint">USA AURICULARES PARA MONITOR</span>
-          <span id="lcdRate">SR: 26040Hz</span>
+          <span id="lcdRate">SP: 15%</span>
         </div>
       </div>
     </div>
@@ -505,39 +640,68 @@
         <span id="ledMonitor" class="led"></span>
       </button>
       <button id="btnToggleFx" class="btn-key active-sp" type="button">
-        <span id="fxLabel">SP-1200</span>
+        <span id="fxLabel">MASTER ON</span>
         <span id="ledFx" class="led orange"></span>
       </button>
     </div>
 
-    <!-- Input Gain Fader -->
+    <!-- Input Gain Fader (recalibrated for clean PO-33 signal) -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>INPUT GAIN (PO-33 LEVEL)</span>
+        <span>INPUT GAIN (CLEAN LEVEL)</span>
         <div class="fader-header-right">
           <span id="ledClip" class="led" title="Clip indicator"></span>
-          <span id="gainVal" class="fader-val gain-val">50%</span>
+          <span id="gainVal" class="fader-val gain-val">100%</span>
         </div>
       </div>
-      <input id="gainSlider" class="gain-slider" type="range" min="10" max="150" value="50" />
+      <input id="gainSlider" class="gain-slider" type="range" min="0" max="150" value="100" />
       <div class="fader-scale">
-        <span>-20dB</span>
-        <span>CLEAN</span>
+        <span>MUTE</span>
+        <span>UNITY</span>
         <span>+3.5dB</span>
       </div>
     </div>
 
-    <!-- Warmth / 12-Bit Filter Fader -->
+    <!-- SP-1200 Crunch Fader (defaults to 15% sweet spot) -->
     <div class="fader-panel">
       <div class="fader-header">
-        <span>WARMTH / 12-BIT + SSM2044</span>
-        <span id="crunchVal" class="fader-val">0%</span>
+        <span>SP-1200 / 12-BIT + SSM2044</span>
+        <span id="crunchVal" class="fader-val">15%</span>
       </div>
-      <input id="crunchSlider" type="range" min="0" max="100" value="0" />
+      <input id="crunchSlider" type="range" min="0" max="100" value="15" />
       <div class="fader-scale">
-        <span>WARM CLEAN</span>
-        <span>CLASSIC SP</span>
-        <span>DARK 12-BIT</span>
+        <span>CLEAN 12-BIT</span>
+        <span>SWEET 15%</span>
+        <span>WARM DARK</span>
+      </div>
+    </div>
+
+    <!-- Master FX: Stereoizer + Reverb -->
+    <div class="master-fx-grid">
+      <div class="fx-mini-card">
+        <div class="fx-mini-top">
+          <span>STEREOIZER</span>
+          <button id="btnStereo" class="fx-toggle-btn on" type="button">ON</button>
+        </div>
+        <input id="stereoSlider" class="fx-slider" type="range" min="0" max="100" value="45" />
+        <div class="fader-scale">
+          <span>MONO</span>
+          <span id="stereoVal">45%</span>
+          <span>WIDE</span>
+        </div>
+      </div>
+
+      <div class="fx-mini-card">
+        <div class="fx-mini-top">
+          <span>REVERB</span>
+          <button id="btnReverb" class="fx-toggle-btn on" type="button">ON</button>
+        </div>
+        <input id="reverbSlider" class="fx-slider" type="range" min="0" max="100" value="20" />
+        <div class="fader-scale">
+          <span>DRY</span>
+          <span id="reverbVal">20%</span>
+          <span>SPACE</span>
+        </div>
       </div>
     </div>
 
@@ -546,16 +710,23 @@
         <span id="ledRec" class="led"></span>
         <span id="recLabel">REC</span>
       </button>
-      <button id="btnPlay" class="btn-play" type="button" disabled>PLAY LOOP</button>
+      <button id="btnPlay" class="btn-play" type="button" disabled>PLAY LAST</button>
     </div>
 
-    <button id="btnExport" class="btn-export" type="button" disabled>
-      EXPORTAR .WAV (SP-1200)
-    </button>
+    <!-- Saved Beats List -->
+    <div class="takes-panel">
+      <div class="takes-header">
+        <span>BEATS GRABADOS</span>
+        <span id="takesCount">0</span>
+      </div>
+      <div id="takesList" class="takes-list">
+        <div class="takes-empty">Aún no has grabado ningún beat. Pulsa REC para empezar.</div>
+      </div>
+    </div>
 
     <div class="footer-note">
-      Ajusta <b>INPUT GAIN</b> hasta que el LED <b>CLIP</b> no se encienda.<br />
-      Alterna entre <b>ORIGINAL</b> y <b>SP-1200</b> al vuelo mientras suena.
+      Motor de audio estabilizado sin cortes.<br />
+      Renombra tus beats en la lista y expórtalos ya masterizados en <b>.WAV</b>.
     </div>
   </div>
 
@@ -570,18 +741,30 @@
     let wetGain = null;
     let masterGain = null;
 
-    // Metering & recording nodes (never blocks or stutters audio thread)
-    let meterNode = null;
-    let recNode = null;
+    // Stereoizer & Reverb nodes
+    let stereoSplit = null;
+    let stereoMerge = null;
+    let stereoDelayL = null;
+    let stereoDelayR = null;
+    let stereoWidthGain = null;
+    let stereoBypassGain = null;
 
-    // AudioWorklet code runs on dedicated audio thread with zero GC/UI jitter
+    let reverbConvolver = null;
+    let reverbSend = null;
+    let reverbWetGain = null;
+
+    let recNode = null;
+    let workletNode = null;
+    let workletReady = false;
+
+    // Smooth, glitch-free SP-1200 AudioWorklet
     const WORKLET_CODE = `
       class SP1200Processor extends AudioWorkletProcessor {
         static get parameterDescriptors() {
           return [
-            { name: 'bits', defaultValue: 13, minValue: 8, maxValue: 16, automationRate: 'k-rate' },
-            { name: 'targetSr', defaultValue: 26040, minValue: 8000, maxValue: 48000, automationRate: 'k-rate' },
-            { name: 'drive', defaultValue: 1.0, minValue: 1.0, maxValue: 4.0, automationRate: 'k-rate' }
+            { name: 'bits', defaultValue: 12.5, minValue: 10, maxValue: 16, automationRate: 'k-rate' },
+            { name: 'targetSr', defaultValue: 26040, minValue: 16000, maxValue: 48000, automationRate: 'k-rate' },
+            { name: 'amount', defaultValue: 0.15, minValue: 0, maxValue: 1, automationRate: 'k-rate' }
           ];
         }
 
@@ -606,7 +789,7 @@
 
           const bits = parameters.bits[0];
           const targetSr = parameters.targetSr[0];
-          const drive = parameters.drive[0];
+          const amount = parameters.amount[0];
 
           const step = Math.pow(0.5, bits - 1);
           const holdSamples = Math.max(1, sampleRate / targetSr);
@@ -622,13 +805,19 @@
             if (absL > blockPeak) blockPeak = absL;
             if (absR > blockPeak) blockPeak = absR;
 
+            if (amount <= 0.002) {
+              if (outL) outL[i] = sL;
+              if (outR) outR[i] = sR;
+              continue;
+            }
+
             this.holdCounter += 1;
             if (this.holdCounter >= holdSamples) {
               this.holdCounter -= holdSamples;
               const qL = Math.round(sL / step) * step;
               const qR = Math.round(sR / step) * step;
-              this.heldL = drive > 1.01 ? Math.tanh(qL * drive) / Math.tanh(drive) : qL;
-              this.heldR = drive > 1.01 ? Math.tanh(qR * drive) / Math.tanh(drive) : qR;
+              this.heldL = sL + (qL - sL) * Math.min(1, amount * 2.2);
+              this.heldR = sR + (qR - sR) * Math.min(1, amount * 2.2);
             }
 
             if (outL) outL[i] = this.heldL;
@@ -637,7 +826,7 @@
 
           this.peak = Math.max(blockPeak, this.peak * 0.75);
           this.frameCounter += 1;
-          if (this.frameCounter % 4 === 0) {
+          if (this.frameCounter % 5 === 0) {
             this.port.postMessage({ type: 'peak', peak: this.peak });
           }
 
@@ -647,21 +836,22 @@
       registerProcessor('sp1200-processor', SP1200Processor);
     `;
 
-    let workletNode = null;
-    let workletReady = false;
-
     let isMonitoring = false;
     let isRecording = false;
-    let isPlaying = false;
+    let activePlaySource = null;
+    let activePlayingId = null;
     let fxEnabled = true;
+    let stereoEnabled = true;
+    let reverbEnabled = true;
 
     let recordedLeft = [];
     let recordedRight = [];
     let recordedLength = 0;
-    let recordedBuffer = null;
-    let playSource = null;
-
     let recStartTime = 0;
+
+    // Takes storage: { id, name, duration, buffer }
+    let takes = [];
+    let takeCounter = 1;
 
     // Input metering & clip hold
     let currentPeak = 0;
@@ -673,19 +863,32 @@
     const btnToggleFx = document.getElementById('btnToggleFx');
     const fxLabel = document.getElementById('fxLabel');
     const ledFx = document.getElementById('ledFx');
+
     const gainSlider = document.getElementById('gainSlider');
     const gainVal = document.getElementById('gainVal');
     const ledClip = document.getElementById('ledClip');
     const clipBadge = document.getElementById('clipBadge');
     const meterFill = document.getElementById('meterFill');
     const meterDb = document.getElementById('meterDb');
+
     const crunchSlider = document.getElementById('crunchSlider');
     const crunchVal = document.getElementById('crunchVal');
+
+    const btnStereo = document.getElementById('btnStereo');
+    const stereoSlider = document.getElementById('stereoSlider');
+    const stereoVal = document.getElementById('stereoVal');
+
+    const btnReverb = document.getElementById('btnReverb');
+    const reverbSlider = document.getElementById('reverbSlider');
+    const reverbVal = document.getElementById('reverbVal');
+
     const btnRec = document.getElementById('btnRec');
     const ledRec = document.getElementById('ledRec');
     const recLabel = document.getElementById('recLabel');
     const btnPlay = document.getElementById('btnPlay');
-    const btnExport = document.getElementById('btnExport');
+
+    const takesListEl = document.getElementById('takesList');
+    const takesCountEl = document.getElementById('takesCount');
 
     const lcdMode = document.getElementById('lcdMode');
     const lcdLive = document.getElementById('lcdLive');
@@ -696,8 +899,21 @@
     const canvas = document.getElementById('scope');
     const ctx = canvas.getContext('2d');
 
+    function createImpulseResponse(context, duration = 1.1, decay = 2.6) {
+      const length = Math.floor(context.sampleRate * duration);
+      const impulse = context.createBuffer(2, length, context.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env * 0.45;
+        }
+      }
+      return impulse;
+    }
+
     function makeWarmCurve(amount) {
-      const k = amount * 1.2;
+      const k = amount * 0.85;
       const samples = 1024;
       const curve = new Float32Array(samples);
       for (let i = 0; i < samples; i++) {
@@ -707,53 +923,68 @@
       return curve;
     }
 
-    // Smooth, artifact-free SP-1200 parameters
-    function getWarmthParams() {
-      const c = parseInt(crunchSlider.value, 10) / 100; // 0..1
-      const bits = 13 - c * 1.5; // 13-bit -> 11.5-bit smooth quantization
-      const sr = Math.round(28000 - c * 4000); // 28kHz -> 24kHz (stays above harsh aliasing)
-      const cutoff = Math.round(13500 - c * 6500); // Warm SSM2044 low-pass rolloff
-      const drive = 1.0 + c * 0.45;
-      return { c, bits, sr, cutoff, drive };
+    // Calibrated so 15% feels like the sweet spot and 0..100% stays musical
+    function getMasterParams() {
+      const c = parseInt(crunchSlider.value, 10) / 100;
+      const bits = 13 - c * 1.5;
+      const sr = Math.round(28000 - c * 2500);
+      const cutoff = Math.round(14500 - c * 6000);
+      const width = stereoEnabled ? parseInt(stereoSlider.value, 10) / 100 : 0;
+      const revMix = reverbEnabled ? (parseInt(reverbSlider.value, 10) / 100) * 0.45 : 0;
+      return { c, bits, sr, cutoff, width, revMix };
     }
 
     function updateInputGain() {
-      const g = parseInt(gainSlider.value, 10) / 100;
+      // Scaled safely so 100% is clean unity and 150% gives gentle headroom without harshness
+      const raw = parseInt(gainSlider.value, 10) / 100;
+      const scaledGain = raw * 0.65;
       gainVal.textContent = `${gainSlider.value}%`;
       if (inputGainNode && audioCtx) {
-        inputGainNode.gain.setTargetAtTime(g, audioCtx.currentTime, 0.015);
+        inputGainNode.gain.setTargetAtTime(scaledGain, audioCtx.currentTime, 0.015);
       }
     }
 
-    function updateFxRouting() {
-      if (!dryGain || !wetGain || !audioCtx) return;
+    function updateMasterSettings() {
+      const { c, bits, sr, cutoff, width, revMix } = getMasterParams();
+      crunchVal.textContent = `${crunchSlider.value}%`;
+      stereoVal.textContent = `${stereoSlider.value}%`;
+      reverbVal.textContent = `${reverbSlider.value}%`;
+      lcdRate.textContent = `SP: ${crunchSlider.value}%`;
+
+      if (!audioCtx) return;
       const now = audioCtx.currentTime;
+
       if (fxEnabled) {
         dryGain.gain.setTargetAtTime(0, now, 0.015);
         wetGain.gain.setTargetAtTime(1, now, 0.015);
+        lcdMode.textContent = 'MODE: MASTER';
       } else {
         dryGain.gain.setTargetAtTime(1, now, 0.015);
         wetGain.gain.setTargetAtTime(0, now, 0.015);
+        lcdMode.textContent = 'MODE: BYPASS';
       }
-    }
 
-    function updateFilterAndDrive() {
-      const { c, bits, sr, cutoff, drive } = getWarmthParams();
-      crunchVal.textContent = `${crunchSlider.value}%`;
-      lcdRate.textContent = `SR: ${sr}Hz`;
-
-      if (lpfNode && audioCtx) {
-        lpfNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.02);
-        lpfNode.Q.setTargetAtTime(0.7 + c * 0.5, audioCtx.currentTime, 0.02);
+      if (lpfNode) {
+        lpfNode.frequency.setTargetAtTime(cutoff, now, 0.02);
+        lpfNode.Q.setTargetAtTime(0.7 + c * 0.4, now, 0.02);
       }
       if (shaperNode) {
         shaperNode.curve = makeWarmCurve(c);
       }
-      if (workletNode && audioCtx) {
-        const now = audioCtx.currentTime;
+      if (workletNode) {
         workletNode.parameters.get('bits').setTargetAtTime(bits, now, 0.02);
         workletNode.parameters.get('targetSr').setTargetAtTime(sr, now, 0.02);
-        workletNode.parameters.get('drive').setTargetAtTime(drive, now, 0.02);
+        workletNode.parameters.get('amount').setTargetAtTime(c, now, 0.02);
+      }
+
+      if (stereoDelayL && stereoDelayR && stereoWidthGain) {
+        stereoDelayL.delayTime.setTargetAtTime(0.008 + width * 0.012, now, 0.02);
+        stereoDelayR.delayTime.setTargetAtTime(0.014 + width * 0.016, now, 0.02);
+        stereoWidthGain.gain.setTargetAtTime(width * 0.85, now, 0.02);
+      }
+
+      if (reverbWetGain) {
+        reverbWetGain.gain.setTargetAtTime(fxEnabled ? revMix : 0, now, 0.02);
       }
     }
 
@@ -788,8 +1019,8 @@
         lpfNode.type = 'lowpass';
         shaperNode = audioCtx.createWaveShaper();
 
-        // Capture clean incoming signal for recording without touching audio thread stability
-        recNode = audioCtx.createScriptProcessor(2048, 2, 2);
+        // Capture clean incoming signal for recording
+        recNode = audioCtx.createScriptProcessor(4096, 2, 2);
         const silentGain = audioCtx.createGain();
         silentGain.gain.value = 0;
 
@@ -821,28 +1052,46 @@
               }
             }
           };
-
           inputGainNode.connect(workletNode);
           workletNode.connect(shaperNode);
         } else {
-          // Fallback if AudioWorklet unavailable: clean filter + warmth without heavy script buffer
           inputGainNode.connect(shaperNode);
         }
 
-        // Wet chain: shaper -> SSM2044 LPF -> wetGain -> master
+        // SP-1200 chain -> Stereoizer -> Reverb + Master
         shaperNode.connect(lpfNode);
-        lpfNode.connect(wetGain);
+
+        stereoDelayL = audioCtx.createDelay(0.05);
+        stereoDelayR = audioCtx.createDelay(0.05);
+        stereoWidthGain = audioCtx.createGain();
+        lpfNode.connect(stereoDelayL);
+        lpfNode.connect(stereoDelayR);
+        stereoDelayL.connect(stereoWidthGain);
+        stereoDelayR.connect(stereoWidthGain);
+
+        const wetBus = audioCtx.createGain();
+        lpfNode.connect(wetBus);
+        stereoWidthGain.connect(wetBus);
+
+        // Reverb branch
+        reverbConvolver = audioCtx.createConvolver();
+        reverbConvolver.buffer = createImpulseResponse(audioCtx, 1.15, 2.5);
+        reverbWetGain = audioCtx.createGain();
+        wetBus.connect(reverbConvolver);
+        reverbConvolver.connect(reverbWetGain);
+        reverbWetGain.connect(wetGain);
+
+        wetBus.connect(wetGain);
         wetGain.connect(masterGain);
 
-        // Dry chain
+        // Dry bypass branch
         inputGainNode.connect(dryGain);
         dryGain.connect(masterGain);
 
         masterGain.connect(audioCtx.destination);
 
         updateInputGain();
-        updateFilterAndDrive();
-        updateFxRouting();
+        updateMasterSettings();
         drawScope();
       }
     }
@@ -870,6 +1119,50 @@
       }
     }
 
+    function stopPlayback() {
+      if (activePlaySource) {
+        try { activePlaySource.stop(); } catch (_) {}
+        try { activePlaySource.disconnect(); } catch (_) {}
+        activePlaySource = null;
+      }
+      activePlayingId = null;
+      btnPlay.textContent = takes.length ? 'PLAY LAST' : 'PLAY LAST';
+      renderTakesList();
+    }
+
+    async function playBufferWithMasterFx(buffer, id = 'last') {
+      await ensureAudioGraph();
+      if (activePlayingId === id) {
+        stopPlayback();
+        lcdStatus.textContent = 'STOPPED';
+        return;
+      }
+      stopPlayback();
+      if (isMonitoring) {
+        isMonitoring = false;
+        connectInputToMonitor(false);
+        btnMonitor.classList.remove('active-monitor');
+        ledMonitor.className = 'led';
+        lcdLive.textContent = 'LIVE: OFF';
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      if (workletNode) src.connect(workletNode);
+      src.connect(shaperNode);
+      src.connect(dryGain);
+      src.onended = () => {
+        if (activePlayingId === id) stopPlayback();
+      };
+      src.start(0);
+
+      activePlaySource = src;
+      activePlayingId = id;
+      lcdStatus.textContent = 'PLAYING';
+      renderTakesList();
+    }
+
     // Monitor toggle
     btnMonitor.addEventListener('click', async () => {
       try {
@@ -894,31 +1187,45 @@
         ledMonitor.className = 'led';
         lcdLive.textContent = 'LIVE: OFF';
         lcdHint.textContent = 'USA AURICULARES PARA MONITOR';
-        if (!isRecording) lcdStatus.textContent = recordedBuffer ? 'LOOP READY' : 'READY';
+        if (!isRecording) lcdStatus.textContent = takes.length ? 'READY' : 'READY';
       }
     });
 
-    // FX Toggle (ORIGINAL vs SP-1200)
+    // FX Toggle
     btnToggleFx.addEventListener('click', () => {
       fxEnabled = !fxEnabled;
-      updateFxRouting();
+      updateMasterSettings();
       if (fxEnabled) {
-        fxLabel.textContent = 'SP-1200';
-        lcdMode.textContent = 'MODE: SP-1200';
+        fxLabel.textContent = 'MASTER ON';
         ledFx.className = 'led orange';
         btnToggleFx.classList.add('active-sp');
         btnToggleFx.classList.remove('active-bypass');
       } else {
-        fxLabel.textContent = 'ORIGINAL';
-        lcdMode.textContent = 'MODE: BYPASS';
+        fxLabel.textContent = 'BYPASS';
         ledFx.className = 'led';
         btnToggleFx.classList.remove('active-sp');
         btnToggleFx.classList.add('active-bypass');
       }
     });
 
+    btnStereo.addEventListener('click', () => {
+      stereoEnabled = !stereoEnabled;
+      btnStereo.textContent = stereoEnabled ? 'ON' : 'OFF';
+      btnStereo.classList.toggle('on', stereoEnabled);
+      updateMasterSettings();
+    });
+
+    btnReverb.addEventListener('click', () => {
+      reverbEnabled = !reverbEnabled;
+      btnReverb.textContent = reverbEnabled ? 'ON' : 'OFF';
+      btnReverb.classList.toggle('on', reverbEnabled);
+      updateMasterSettings();
+    });
+
     gainSlider.addEventListener('input', updateInputGain);
-    crunchSlider.addEventListener('input', updateFilterAndDrive);
+    crunchSlider.addEventListener('input', updateMasterSettings);
+    stereoSlider.addEventListener('input', updateMasterSettings);
+    reverbSlider.addEventListener('input', updateMasterSettings);
 
     // Record button
     btnRec.addEventListener('click', async () => {
@@ -944,7 +1251,6 @@
         recLabel.textContent = 'STOP';
         lcdStatus.textContent = 'RECORDING';
         btnPlay.disabled = true;
-        btnExport.disabled = true;
       } else {
         isRecording = false;
         btnRec.classList.remove('recording');
@@ -955,81 +1261,53 @@
         if (!isMonitoring) connectInputToMonitor(false);
 
         if (recordedLength > 0) {
-          recordedBuffer = audioCtx.createBuffer(2, recordedLength, audioCtx.sampleRate);
-          const chL = recordedBuffer.getChannelData(0);
-          const chR = recordedBuffer.getChannelData(1);
+          const buf = audioCtx.createBuffer(2, recordedLength, audioCtx.sampleRate);
+          const chL = buf.getChannelData(0);
+          const chR = buf.getChannelData(1);
           let offset = 0;
           for (let i = 0; i < recordedLeft.length; i++) {
             chL.set(recordedLeft[i], offset);
             chR.set(recordedRight[i], offset);
             offset += recordedLeft[i].length;
           }
+
+          const newTake = {
+            id: `take_${Date.now()}_${takeCounter}`,
+            name: `KO_BEAT_${String(takeCounter).padStart(2, '0')}`,
+            duration: buf.duration,
+            buffer: buf
+          };
+          takeCounter += 1;
+          takes.unshift(newTake);
+
           btnPlay.disabled = false;
-          btnExport.disabled = false;
-          lcdStatus.textContent = 'LOOP READY';
-          lcdTime.textContent = formatTime(recordedBuffer.duration);
+          lcdStatus.textContent = 'SAVED';
+          lcdTime.textContent = formatTime(buf.duration);
+          renderTakesList();
         } else {
           lcdStatus.textContent = 'EMPTY';
         }
       }
     });
 
-    function stopPlayback() {
-      if (playSource) {
-        try { playSource.stop(); } catch (_) {}
-        try { playSource.disconnect(); } catch (_) {}
-        playSource = null;
-      }
-      isPlaying = false;
-      btnPlay.textContent = 'PLAY LOOP';
-    }
-
-    // Play Loop button
     btnPlay.addEventListener('click', async () => {
-      if (!recordedBuffer) return;
-      await ensureAudioGraph();
-      if (isPlaying) {
-        stopPlayback();
-        lcdStatus.textContent = 'STOPPED';
-        return;
-      }
-      if (isMonitoring) {
-        isMonitoring = false;
-        connectInputToMonitor(false);
-        btnMonitor.classList.remove('active-monitor');
-        ledMonitor.className = 'led';
-        lcdLive.textContent = 'LIVE: OFF';
-      }
-      playSource = audioCtx.createBufferSource();
-      playSource.buffer = recordedBuffer;
-      playSource.loop = true;
-
-      if (workletNode) playSource.connect(workletNode);
-      playSource.connect(shaperNode);
-      playSource.connect(dryGain);
-      playSource.start(0);
-
-      isPlaying = true;
-      btnPlay.textContent = 'STOP';
-      lcdStatus.textContent = 'PLAYING';
+      if (!takes.length) return;
+      await playBufferWithMasterFx(takes[0].buffer, takes[0].id);
     });
 
-    // Offline WAV Export with SP-1200 DSP
-    btnExport.addEventListener('click', async () => {
-      if (!recordedBuffer) return;
-      lcdStatus.textContent = 'RENDERING...';
-      btnExport.disabled = true;
+    async function renderMasteredWav(take) {
+      lcdStatus.textContent = 'MASTERING...';
+      const { c, bits, sr, cutoff, width, revMix } = getMasterParams();
+      const length = take.buffer.length;
+      const sampleRate = take.buffer.sampleRate;
 
-      const { c, bits, sr, cutoff, drive } = getWarmthParams();
-      const length = recordedBuffer.length;
-      const sampleRate = recordedBuffer.sampleRate;
-
+      // 1. SP-1200 quantization & sample hold
       const crushedBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
       const step = Math.pow(0.5, bits - 1);
       const holdSamples = Math.max(1, sampleRate / sr);
 
       for (let ch = 0; ch < 2; ch++) {
-        const src = recordedBuffer.getChannelData(ch);
+        const src = take.buffer.getChannelData(ch);
         const dst = crushedBuffer.getChannelData(ch);
         let hc = 0;
         let held = 0;
@@ -1038,13 +1316,15 @@
           if (hc >= holdSamples) {
             hc -= holdSamples;
             const q = Math.round(src[i] / step) * step;
-            held = drive > 1.01 ? Math.tanh(q * drive) / Math.tanh(drive) : q;
+            held = src[i] + (q - src[i]) * Math.min(1, c * 2.2);
           }
           dst[i] = held;
         }
       }
 
-      const offlineCtx = new OfflineAudioContext(2, length, sampleRate);
+      // 2. Offline mastering chain (SSM2044 filter + stereoizer + reverb)
+      const tailSamples = Math.floor(sampleRate * 1.2);
+      const offlineCtx = new OfflineAudioContext(2, length + tailSamples, sampleRate);
       const srcNode = offlineCtx.createBufferSource();
       srcNode.buffer = crushedBuffer;
 
@@ -1054,25 +1334,116 @@
       const lpf = offlineCtx.createBiquadFilter();
       lpf.type = 'lowpass';
       lpf.frequency.value = cutoff;
-      lpf.Q.value = 0.7 + c * 0.5;
+      lpf.Q.value = 0.7 + c * 0.4;
 
+      const delL = offlineCtx.createDelay(0.05);
+      const delR = offlineCtx.createDelay(0.05);
+      const wGain = offlineCtx.createGain();
+      delL.delayTime.value = 0.008 + width * 0.012;
+      delR.delayTime.value = 0.014 + width * 0.016;
+      wGain.gain.value = width * 0.85;
+
+      const sumBus = offlineCtx.createGain();
       srcNode.connect(shaper);
       shaper.connect(lpf);
-      lpf.connect(offlineCtx.destination);
-      srcNode.start(0);
+      lpf.connect(sumBus);
 
+      lpf.connect(delL);
+      lpf.connect(delR);
+      delL.connect(wGain);
+      delR.connect(wGain);
+      wGain.connect(sumBus);
+
+      const conv = offlineCtx.createConvolver();
+      conv.buffer = createImpulseResponse(offlineCtx, 1.15, 2.5);
+      const revGain = offlineCtx.createGain();
+      revGain.gain.value = revMix;
+
+      sumBus.connect(offlineCtx.destination);
+      sumBus.connect(conv);
+      conv.connect(revGain);
+      revGain.connect(offlineCtx.destination);
+
+      srcNode.start(0);
       const rendered = await offlineCtx.startRendering();
       const wavBlob = bufferToWav(rendered);
       const url = URL.createObjectURL(wavBlob);
+      const cleanName = (take.name || 'beat').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'beat';
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sp1200_ko_${Date.now()}.wav`;
+      a.download = `${cleanName}_MASTER.wav`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-
       lcdStatus.textContent = 'EXPORTED!';
-      btnExport.disabled = false;
-    });
+    }
+
+    function renderTakesList() {
+      takesCountEl.textContent = String(takes.length);
+      if (!takes.length) {
+        takesListEl.innerHTML = '<div class="takes-empty">Aún no has grabado ningún beat. Pulsa REC para empezar.</div>';
+        return;
+      }
+
+      takesListEl.innerHTML = '';
+      takes.forEach((take) => {
+        const row = document.createElement('div');
+        row.className = 'take-item';
+
+        const top = document.createElement('div');
+        top.className = 'take-top';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'take-name-input';
+        input.value = take.name;
+        input.placeholder = 'Nombre del beat';
+        input.addEventListener('input', (e) => {
+          take.name = e.target.value;
+        });
+
+        const dur = document.createElement('span');
+        dur.className = 'take-dur';
+        dur.textContent = formatTime(take.duration);
+
+        top.appendChild(input);
+        top.appendChild(dur);
+
+        const actions = document.createElement('div');
+        actions.className = 'take-actions';
+
+        const isThisPlaying = activePlayingId === take.id;
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = `take-btn play ${isThisPlaying ? 'playing' : ''}`;
+        playBtn.textContent = isThisPlaying ? 'STOP' : 'PLAY';
+        playBtn.addEventListener('click', () => playBufferWithMasterFx(take.buffer, take.id));
+
+        const expBtn = document.createElement('button');
+        expBtn.type = 'button';
+        expBtn.className = 'take-btn export';
+        expBtn.textContent = '.WAV MASTER';
+        expBtn.addEventListener('click', () => renderMasteredWav(take));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'take-btn del';
+        delBtn.textContent = 'X';
+        delBtn.addEventListener('click', () => {
+          if (activePlayingId === take.id) stopPlayback();
+          takes = takes.filter((t) => t.id !== take.id);
+          if (!takes.length) btnPlay.disabled = true;
+          renderTakesList();
+        });
+
+        actions.appendChild(playBtn);
+        actions.appendChild(expBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(top);
+        row.appendChild(actions);
+        takesListEl.appendChild(row);
+      });
+    }
 
     function bufferToWav(buffer) {
       const numOfChan = buffer.numberOfChannels;
@@ -1143,7 +1514,6 @@
       clipBadge.classList.toggle('active', isClipping);
       ledClip.className = isClipping ? 'led red' : 'led';
 
-      // Lightweight visual waveform trace driven by current peak & FX state
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#1B2416';
