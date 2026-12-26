@@ -324,12 +324,16 @@
       padding: 2px 6px;
       border-radius: 2px;
       font-size: 10px;
-      min-width: 42px;
+      min-width: 44px;
       text-align: center;
     }
 
     .fader-val.gain-val {
       color: #FFF;
+    }
+
+    .fader-val.filter-val {
+      color: #7CC4FA;
     }
 
     input[type="range"] {
@@ -357,6 +361,10 @@
     }
 
     input[type="range"].gain-slider::-webkit-slider-thumb {
+      background-color: var(--sp-blue);
+    }
+
+    input[type="range"].filter-slider::-webkit-slider-thumb {
       background-color: var(--sp-blue);
     }
 
@@ -608,11 +616,11 @@
         <div class="brand-title">
           SP-1200 <span class="badge-te">K.O.</span>
         </div>
-        <div class="brand-sub">PO-33 MASTERING SUITE // PUNCHY LOWS + PAD 5</div>
+        <div class="brand-sub">PO-33 MASTERING SUITE // 24dB ANALOG LPF + PAD 5</div>
       </div>
       <div class="specs-tag">
-        PAD 5 HOT IN<br />
-        SUB + PUNCH + M/S
+        SSM-STYLE LPF<br />
+        RES + LOW BODY
       </div>
     </div>
 
@@ -637,7 +645,7 @@
         <canvas id="scope" width="360" height="44"></canvas>
         <div class="lcd-sub">
           <span id="lcdHint">USA AURICULARES PARA MONITOR</span>
-          <span id="lcdRate">SP: 15%</span>
+          <span id="lcdRate">LPF: 7.5kHz</span>
         </div>
       </div>
     </div>
@@ -667,6 +675,34 @@
         <span>MUTE</span>
         <span>PAD 5 CLEAN</span>
         <span>+DRIVE</span>
+      </div>
+    </div>
+
+    <!-- SP-1200 Analog 24dB/oct Low-Pass Filter with Resonance -->
+    <div class="fader-panel">
+      <div class="fader-header">
+        <div class="fader-title-group">
+          <span>SP-1200 ANALOG LPF (24dB)</span>
+          <button id="btnAnalogLpf" class="fx-toggle-btn on" type="button">ON</button>
+        </div>
+        <span id="cutoffVal" class="fader-val filter-val">7.5kHz</span>
+      </div>
+      <input id="cutoffSlider" class="filter-slider" type="range" min="0" max="100" value="68" />
+      <div class="fader-scale">
+        <span>350Hz DARK</span>
+        <span>CUTOFF</span>
+        <span>16kHz OPEN</span>
+      </div>
+
+      <div class="fader-header" style="margin-top: 4px;">
+        <span>FILTER RESONANCE (Q / FEEDBACK)</span>
+        <span id="resVal" class="fader-val filter-val">28%</span>
+      </div>
+      <input id="resSlider" class="filter-slider" type="range" min="0" max="100" value="28" />
+      <div class="fader-scale">
+        <span>FLAT</span>
+        <span>SINGING PEAK</span>
+        <span>SCREAMING</span>
       </div>
     </div>
 
@@ -781,8 +817,8 @@
     </div>
 
     <div class="footer-note">
-      <b>INPUT GAIN</b> absorbe el volumen del PO-33 en <b>Pad 5</b> con suavidad sin distorsión dura y menos ruido.<br />
-      <b>LOW BODY / KICK</b> da cuerpo en graves/bombo, y <b>STEREOIZER</b> ensancha con retardo corto Haas + M/S.
+      <b>SP-1200 ANALOG LPF</b> emula el filtro paso bajo de 4 polos (24dB/oct) con saturación de etapa y pico resonante.<br />
+      Compensa automáticamente parte del grave perdido al subir la resonancia para mantener la pegada.
     </div>
   </div>
 
@@ -792,7 +828,6 @@
     let sourceNode = null;
     let inputGainNode = null;
     let inputSoftSatNode = null;
-    let lpfNode = null;
     let shaperNode = null;
     let subShelfNode = null;
     let kickPunchNode = null;
@@ -800,12 +835,13 @@
     let wetGain = null;
     let masterGain = null;
 
+    // SP-1200 Analog 24dB/oct resonant ladder/SSM-style filter nodes
+    let analogLpfNode = null;
+    let analogLpfReady = false;
+
     // Stereoizer nodes (Haas micro-delay + M/S width)
-    let stereoDelayL = null;
-    let stereoDelayR = null;
     let stereoDelayGainL = null;
     let stereoDelayGainR = null;
-    let stereoDirectGain = null;
     let msWorkletNode = null;
     let msWorkletReady = false;
 
@@ -908,6 +944,88 @@
       registerProcessor('sp1200-processor', SP1200Processor);
     `;
 
+    // 4-pole (24dB/oct) analog low-pass filter emulation with tanh stage saturation & resonance
+    const ANALOG_LPF_WORKLET_CODE = `
+      class SP1200AnalogLPF extends AudioWorkletProcessor {
+        static get parameterDescriptors() {
+          return [
+            { name: 'cutoff', defaultValue: 7500, minValue: 250, maxValue: 18500, automationRate: 'k-rate' },
+            { name: 'resonance', defaultValue: 0.28, minValue: 0, maxValue: 0.96, automationRate: 'k-rate' },
+            { name: 'enabled', defaultValue: 1, minValue: 0, maxValue: 1, automationRate: 'k-rate' }
+          ];
+        }
+
+        constructor() {
+          super();
+          this.s1L = 0; this.s2L = 0; this.s3L = 0; this.s4L = 0;
+          this.s1R = 0; this.s2R = 0; this.s3R = 0; this.s4R = 0;
+        }
+
+        stepPole(x, s, g) {
+          const satIn = Math.tanh(x * 1.15);
+          const v = (satIn - s) * g;
+          const y = Math.tanh(v + s);
+          return { y, nextS: y };
+        }
+
+        process(inputs, outputs, parameters) {
+          const input = inputs[0];
+          const output = outputs[0];
+          if (!input || !input.length || !output || !output.length) return true;
+
+          const inL = input[0];
+          const inR = input.length > 1 ? input[1] : inL;
+          const outL = output[0];
+          const outR = output.length > 1 ? output[1] : outL;
+
+          const cutoff = Math.min(sampleRate * 0.45, Math.max(80, parameters.cutoff[0]));
+          const res = Math.min(0.95, Math.max(0, parameters.resonance[0]));
+          const enabled = parameters.enabled[0] > 0.5;
+
+          if (!enabled) {
+            for (let i = 0; i < inL.length; i++) {
+              if (outL) outL[i] = inL[i];
+              if (outR) outR[i] = inR[i];
+            }
+            return true;
+          }
+
+          // Bilinear/analog frequency warp approximation for 4-pole ladder
+          const fc = Math.tan(Math.PI * cutoff / sampleRate);
+          const g = fc / (1 + fc);
+          const k = res * 3.85;
+          // Slight bass compensation as resonance feedback rises so low-end stays solid
+          const bassComp = 1 + res * 0.32;
+
+          for (let i = 0; i < inL.length; i++) {
+            const xL = inL[i] * bassComp;
+            const fbL = Math.tanh(this.s4L * 1.35) * k;
+            const uL = xL - fbL;
+
+            const p1L = this.stepPole(uL, this.s1L, g); this.s1L = p1L.nextS;
+            const p2L = this.stepPole(p1L.y, this.s2L, g); this.s2L = p2L.nextS;
+            const p3L = this.stepPole(p2L.y, this.s3L, g); this.s3L = p3L.nextS;
+            const p4L = this.stepPole(p3L.y, this.s4L, g); this.s4L = p4L.nextS;
+
+            const xR = inR[i] * bassComp;
+            const fbR = Math.tanh(this.s4R * 1.35) * k;
+            const uR = xR - fbR;
+
+            const p1R = this.stepPole(uR, this.s1R, g); this.s1R = p1R.nextS;
+            const p2R = this.stepPole(p1R.y, this.s2R, g); this.s2R = p2R.nextS;
+            const p3R = this.stepPole(p2R.y, this.s3R, g); this.s3R = p3R.nextS;
+            const p4R = this.stepPole(p3R.y, this.s4R, g); this.s4R = p4R.nextS;
+
+            if (outL) outL[i] = p4L.y;
+            if (outR) outR[i] = p4R.y;
+          }
+
+          return true;
+        }
+      }
+      registerProcessor('sp1200-analog-lpf', SP1200AnalogLPF);
+    `;
+
     const MS_WORKLET_CODE = `
       class MidSideStereoizer extends AudioWorkletProcessor {
         static get parameterDescriptors() {
@@ -961,6 +1079,7 @@
     let activePlayingId = null;
 
     let fxEnabled = true;
+    let analogLpfEnabled = true;
     let sp1200Enabled = true;
     let bassEnabled = true;
     let stereoEnabled = true;
@@ -991,6 +1110,12 @@
     const clipBadge = document.getElementById('clipBadge');
     const meterFill = document.getElementById('meterFill');
     const meterDb = document.getElementById('meterDb');
+
+    const btnAnalogLpf = document.getElementById('btnAnalogLpf');
+    const cutoffSlider = document.getElementById('cutoffSlider');
+    const cutoffVal = document.getElementById('cutoffVal');
+    const resSlider = document.getElementById('resSlider');
+    const resVal = document.getElementById('resVal');
 
     const btnSp1200 = document.getElementById('btnSp1200');
     const crunchSlider = document.getElementById('crunchSlider');
@@ -1033,6 +1158,10 @@
     const canvas = document.getElementById('scope');
     const ctx = canvas.getContext('2d');
 
+    function formatCutoffLabel(hz) {
+      return hz >= 1000 ? `${(hz / 1000).toFixed(1)}kHz` : `${Math.round(hz)}Hz`;
+    }
+
     function createImpulseResponse(context, duration = 1.35, decay = 2.8) {
       const preDelaySamples = Math.floor(context.sampleRate * 0.018);
       const totalLength = Math.floor(context.sampleRate * duration) + preDelaySamples;
@@ -1051,7 +1180,6 @@
       return impulse;
     }
 
-    // Gentle analog soft-knee saturation for PO-33 Pad 5 hot input
     function makePad5SoftSatCurve(drive = 1.35) {
       const samples = 2048;
       const curve = new Float32Array(samples);
@@ -1078,9 +1206,14 @@
       const c = spActive ? parseInt(crunchSlider.value, 10) / 100 : 0;
       const bits = 13 - c * 1.4;
       const sr = Math.round(28000 - c * 2200);
-      const cutoff = spActive ? Math.round(15000 - c * 5200) : 18500;
 
-      // Rich low-end body (~72 Hz shelf) + kick punch (~125 Hz peak) without mud or harshness
+      // Exponential frequency mapping from ~350 Hz up to ~16000 Hz
+      const cutNorm = parseInt(cutoffSlider.value, 10) / 100;
+      const cutoff = Math.round(350 * Math.pow(16000 / 350, cutNorm));
+      const resNorm = parseInt(resSlider.value, 10) / 100;
+      const resonance = resNorm * 0.92;
+      const lpfActive = analogLpfEnabled && fxEnabled;
+
       const bassAmt = bassEnabled && fxEnabled ? parseInt(bassSlider.value, 10) / 100 : 0;
       const subDb = bassAmt * 8.5;
       const punchDb = bassAmt * 5.0;
@@ -1098,7 +1231,8 @@
       const limDrive = 1 + limAmt * 0.55;
 
       return {
-        c, bits, sr, cutoff,
+        c, bits, sr,
+        cutoff, resonance, lpfActive,
         subDb, punchDb, width, revMix,
         compAmt, compThreshold, compRatio, compMakeup,
         limAmt, limThreshold, limDrive
@@ -1106,7 +1240,6 @@
     }
 
     function updateInputGain() {
-      // Pad 5 hot input: scale up to ~1.35 at 100% while soft-saturation prevents harsh digital clipping
       const raw = parseInt(gainSlider.value, 10) / 100;
       const scaledGain = raw * 1.35;
       gainVal.textContent = `${gainSlider.value}%`;
@@ -1121,13 +1254,15 @@
 
     function updateMasterSettings() {
       const p = getMasterParams();
+      cutoffVal.textContent = analogLpfEnabled ? formatCutoffLabel(p.cutoff) : 'OFF';
+      resVal.textContent = analogLpfEnabled ? `${resSlider.value}%` : 'OFF';
       crunchVal.textContent = `${crunchSlider.value}%`;
       bassVal.textContent = `${bassSlider.value}%`;
       stereoVal.textContent = `${stereoSlider.value}%`;
       reverbVal.textContent = `${reverbSlider.value}%`;
       compVal.textContent = `${compSlider.value}%`;
       limVal.textContent = `${limSlider.value}%`;
-      lcdRate.textContent = sp1200Enabled ? `SP: ${crunchSlider.value}%` : 'SP: OFF';
+      lcdRate.textContent = analogLpfEnabled ? `LPF: ${formatCutoffLabel(p.cutoff)}` : 'LPF: OFF';
 
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
@@ -1142,6 +1277,12 @@
         lcdMode.textContent = 'MODE: BYPASS';
       }
 
+      if (analogLpfNode) {
+        analogLpfNode.parameters.get('cutoff').setTargetAtTime(p.cutoff, now, 0.015);
+        analogLpfNode.parameters.get('resonance').setTargetAtTime(p.resonance, now, 0.015);
+        analogLpfNode.parameters.get('enabled').setTargetAtTime(p.lpfActive ? 1 : 0, now, 0.015);
+      }
+
       if (subShelfNode) {
         subShelfNode.gain.setTargetAtTime(p.subDb, now, 0.02);
       }
@@ -1149,10 +1290,6 @@
         kickPunchNode.gain.setTargetAtTime(p.punchDb, now, 0.02);
       }
 
-      if (lpfNode) {
-        lpfNode.frequency.setTargetAtTime(p.cutoff, now, 0.02);
-        lpfNode.Q.setTargetAtTime(0.7 + p.c * 0.35, now, 0.02);
-      }
       if (shaperNode) {
         shaperNode.curve = makeWarmCurve(p.c);
       }
@@ -1207,38 +1344,28 @@
       }
     }
 
+    async function loadWorkletModule(code) {
+      const blob = new Blob([code], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      try {
+        await audioCtx.audioWorklet.addModule(url);
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
     async function loadAudioWorklets() {
-      if (!audioCtx.audioWorklet) return { spOk: false, msOk: false };
-      let spOk = workletReady;
-      let msOk = msWorkletReady;
-
-      if (!spOk) {
-        try {
-          const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
-          const url = URL.createObjectURL(blob);
-          await audioCtx.audioWorklet.addModule(url);
-          URL.revokeObjectURL(url);
-          workletReady = true;
-          spOk = true;
-        } catch (_) {
-          spOk = false;
-        }
-      }
-
-      if (!msOk) {
-        try {
-          const blob = new Blob([MS_WORKLET_CODE], { type: 'application/javascript' });
-          const url = URL.createObjectURL(blob);
-          await audioCtx.audioWorklet.addModule(url);
-          URL.revokeObjectURL(url);
-          msWorkletReady = true;
-          msOk = true;
-        } catch (_) {
-          msOk = false;
-        }
-      }
-
-      return { spOk, msOk };
+      if (!audioCtx.audioWorklet) return { spOk: false, msOk: false, lpfOk: false };
+      const spOk = workletReady || await loadWorkletModule(WORKLET_CODE);
+      workletReady = spOk;
+      const msOk = msWorkletReady || await loadWorkletModule(MS_WORKLET_CODE);
+      msWorkletReady = msOk;
+      const lpfOk = analogLpfReady || await loadWorkletModule(ANALOG_LPF_WORKLET_CODE);
+      analogLpfReady = lpfOk;
+      return { spOk, msOk, lpfOk };
     }
 
     function buildStereoizerStage(context, inputNode, msOk) {
@@ -1287,6 +1414,55 @@
       };
     }
 
+    function runOfflineAnalogLpf(buffer, cutoff, resonance, enabled) {
+      const length = buffer.length;
+      const sampleRate = buffer.sampleRate;
+      const out = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
+      const chL = buffer.getChannelData(0);
+      const chR = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : chL;
+      const outL = out.getChannelData(0);
+      const outR = out.getChannelData(1);
+
+      if (!enabled) {
+        outL.set(chL);
+        outR.set(chR);
+        return out;
+      }
+
+      const fc = Math.tan(Math.PI * Math.min(sampleRate * 0.45, Math.max(80, cutoff)) / sampleRate);
+      const g = fc / (1 + fc);
+      const res = Math.min(0.95, Math.max(0, resonance));
+      const k = res * 3.85;
+      const bassComp = 1 + res * 0.32;
+
+      let s1L = 0, s2L = 0, s3L = 0, s4L = 0;
+      let s1R = 0, s2R = 0, s3R = 0, s4R = 0;
+
+      const pole = (x, s) => {
+        const v = (Math.tanh(x * 1.15) - s) * g;
+        const y = Math.tanh(v + s);
+        return [y, y];
+      };
+
+      for (let i = 0; i < length; i++) {
+        const xL = chL[i] * bassComp;
+        const uL = xL - Math.tanh(s4L * 1.35) * k;
+        [outL[i], s1L] = pole(uL, s1L);
+        [outL[i], s2L] = pole(outL[i], s2L);
+        [outL[i], s3L] = pole(outL[i], s3L);
+        [outL[i], s4L] = pole(outL[i], s4L);
+
+        const xR = chR[i] * bassComp;
+        const uR = xR - Math.tanh(s4R * 1.35) * k;
+        [outR[i], s1R] = pole(uR, s1R);
+        [outR[i], s2R] = pole(outR[i], s2R);
+        [outR[i], s3R] = pole(outR[i], s3R);
+        [outR[i], s4R] = pole(outR[i], s4R);
+      }
+
+      return out;
+    }
+
     async function ensureAudioGraph() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1303,11 +1479,8 @@
         wetGain = audioCtx.createGain();
         masterGain = audioCtx.createGain();
 
-        lpfNode = audioCtx.createBiquadFilter();
-        lpfNode.type = 'lowpass';
         shaperNode = audioCtx.createWaveShaper();
 
-        // Low body (~72 Hz shelf) + Kick punch (~125 Hz peak)
         subShelfNode = audioCtx.createBiquadFilter();
         subShelfNode.type = 'lowshelf';
         subShelfNode.frequency.value = 72;
@@ -1338,7 +1511,7 @@
         recNode.connect(silentGain);
         silentGain.connect(audioCtx.destination);
 
-        const { spOk, msOk } = await loadAudioWorklets();
+        const { spOk, msOk, lpfOk } = await loadAudioWorklets();
         if (spOk) {
           workletNode = new AudioWorkletNode(audioCtx, 'sp1200-processor', {
             numberOfInputs: 1,
@@ -1361,9 +1534,26 @@
 
         shaperNode.connect(subShelfNode);
         subShelfNode.connect(kickPunchNode);
-        kickPunchNode.connect(lpfNode);
 
-        const stereoStage = buildStereoizerStage(audioCtx, lpfNode, msOk);
+        let filterOutNode = kickPunchNode;
+        if (lpfOk) {
+          analogLpfNode = new AudioWorkletNode(audioCtx, 'sp1200-analog-lpf', {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            outputChannelCount: [2]
+          });
+          kickPunchNode.connect(analogLpfNode);
+          filterOutNode = analogLpfNode;
+        } else {
+          const fallbackLpf = audioCtx.createBiquadFilter();
+          fallbackLpf.type = 'lowpass';
+          fallbackLpf.frequency.value = 7500;
+          fallbackLpf.Q.value = 2.5;
+          kickPunchNode.connect(fallbackLpf);
+          filterOutNode = fallbackLpf;
+        }
+
+        const stereoStage = buildStereoizerStage(audioCtx, filterOutNode, msOk);
         msWorkletNode = stereoStage.msNode;
         stereoDelayGainL = stereoStage.dGainL;
         stereoDelayGainR = stereoStage.dGainR;
@@ -1535,6 +1725,13 @@
       }
     });
 
+    btnAnalogLpf.addEventListener('click', () => {
+      analogLpfEnabled = !analogLpfEnabled;
+      btnAnalogLpf.textContent = analogLpfEnabled ? 'ON' : 'OFF';
+      btnAnalogLpf.classList.toggle('on', analogLpfEnabled);
+      updateMasterSettings();
+    });
+
     btnSp1200.addEventListener('click', () => {
       sp1200Enabled = !sp1200Enabled;
       btnSp1200.textContent = sp1200Enabled ? 'ON' : 'OFF';
@@ -1578,6 +1775,8 @@
     });
 
     gainSlider.addEventListener('input', updateInputGain);
+    cutoffSlider.addEventListener('input', updateMasterSettings);
+    resSlider.addEventListener('input', updateMasterSettings);
     crunchSlider.addEventListener('input', updateMasterSettings);
     bassSlider.addEventListener('input', updateMasterSettings);
     stereoSlider.addEventListener('input', updateMasterSettings);
@@ -1684,9 +1883,11 @@
         }
       }
 
+      const filteredBuffer = runOfflineAnalogLpf(crushedBuffer, p.cutoff, p.resonance, p.lpfActive);
+
       const msBuffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate });
-      const inL = crushedBuffer.getChannelData(0);
-      const inR = crushedBuffer.getChannelData(1);
+      const inL = filteredBuffer.getChannelData(0);
+      const inR = filteredBuffer.getChannelData(1);
       const outL = msBuffer.getChannelData(0);
       const outR = msBuffer.getChannelData(1);
       const alpha = Math.min(0.5, (2 * Math.PI * 175) / sampleRate);
@@ -1730,11 +1931,6 @@
       kickPunch.Q.value = 1.25;
       kickPunch.gain.value = p.punchDb;
 
-      const lpf = offlineCtx.createBiquadFilter();
-      lpf.type = 'lowpass';
-      lpf.frequency.value = p.cutoff;
-      lpf.Q.value = 0.7 + p.c * 0.35;
-
       const revHp = offlineCtx.createBiquadFilter();
       revHp.type = 'highpass';
       revHp.frequency.value = 180;
@@ -1750,9 +1946,8 @@
       srcNode.connect(shaper);
       shaper.connect(subShelf);
       subShelf.connect(kickPunch);
-      kickPunch.connect(lpf);
-      lpf.connect(preComp);
-      lpf.connect(revHp);
+      kickPunch.connect(preComp);
+      kickPunch.connect(revHp);
       revHp.connect(revLp);
       revLp.connect(conv);
       conv.connect(revGain);
